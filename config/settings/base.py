@@ -1,0 +1,218 @@
+"""
+Base settings shared by every environment.
+
+Rules for this file:
+- Nothing secret is written here. Secrets come from environment variables (.env in dev).
+- Nothing environment-specific is written here. dev.py / prod.py override what they need.
+"""
+
+from pathlib import Path
+
+from decouple import Csv, config
+
+# config/settings/base.py -> parents[2] is the repository root (where manage.py lives)
+BASE_DIR = Path(__file__).resolve().parents[2]
+
+
+# ---------------------------------------------------------------------------
+# Core
+# ---------------------------------------------------------------------------
+SECRET_KEY = config("DJANGO_SECRET_KEY")  # no default on purpose: fail loudly if missing
+DEBUG = config("DJANGO_DEBUG", default=False, cast=bool)
+ALLOWED_HOSTS = config("DJANGO_ALLOWED_HOSTS", default="", cast=Csv())
+
+# The admin URL is configurable so production does not sit on the guessable /admin/.
+ADMIN_URL = config("DJANGO_ADMIN_URL", default="admin/")
+
+
+# ---------------------------------------------------------------------------
+# Applications
+# ---------------------------------------------------------------------------
+DJANGO_APPS = [
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+]
+
+THIRD_PARTY_APPS: list[str] = []
+
+LOCAL_APPS = [
+    "apps.core",
+    "apps.accounts",
+    "apps.relationships",
+    "apps.posts",
+    "apps.moderation",
+    "apps.matching",
+]
+
+INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+
+
+# ---------------------------------------------------------------------------
+# Middleware (order matters — security first, then sessions, then auth)
+# ---------------------------------------------------------------------------
+MIDDLEWARE = [
+    "django.middleware.security.SecurityMiddleware",
+    "django.contrib.sessions.middleware.SessionMiddleware",
+    "django.middleware.common.CommonMiddleware",
+    "django.middleware.csrf.CsrfViewMiddleware",
+    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django.contrib.messages.middleware.MessageMiddleware",
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
+]
+
+ROOT_URLCONF = "config.urls"
+WSGI_APPLICATION = "config.wsgi.application"
+ASGI_APPLICATION = "config.asgi.application"
+
+
+# ---------------------------------------------------------------------------
+# Templates
+# ---------------------------------------------------------------------------
+TEMPLATES = [
+    {
+        "BACKEND": "django.template.backends.django.DjangoTemplates",
+        "DIRS": [BASE_DIR / "templates"],
+        "APP_DIRS": True,
+        "OPTIONS": {
+            "context_processors": [
+                "django.template.context_processors.request",
+                "django.contrib.auth.context_processors.auth",
+                "django.contrib.messages.context_processors.messages",
+            ],
+        },
+    },
+]
+
+
+# ---------------------------------------------------------------------------
+# Database
+# Phase 1: SQLite (DB_ENGINE=sqlite). End of phase 1: DB_ENGINE=postgres + fresh `migrate`.
+# Production is ALWAYS PostgreSQL — prod.py refuses to start on SQLite.
+# ---------------------------------------------------------------------------
+DB_ENGINE = config("DB_ENGINE", default="sqlite")
+
+if DB_ENGINE == "postgres":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.postgresql",
+            "NAME": config("DB_NAME"),
+            "USER": config("DB_USER"),
+            "PASSWORD": config("DB_PASSWORD"),
+            "HOST": config("DB_HOST", default="localhost"),
+            "PORT": config("DB_PORT", default=5432, cast=int),
+            # Reuse connections between requests instead of opening one per request.
+            "CONN_MAX_AGE": config("DB_CONN_MAX_AGE", default=60, cast=int),
+            "CONN_HEALTH_CHECKS": True,
+        }
+    }
+elif DB_ENGINE == "sqlite":
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.sqlite3",
+            "NAME": BASE_DIR / "db.sqlite3",
+        }
+    }
+else:
+    raise ValueError(f"Unknown DB_ENGINE={DB_ENGINE!r}; use 'sqlite' or 'postgres'.")
+
+DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+
+# ---------------------------------------------------------------------------
+# Authentication
+# ---------------------------------------------------------------------------
+# MUST be set before the very first `migrate`. Changing it later is painful.
+AUTH_USER_MODEL = "accounts.User"
+
+# Phase 1 adds "apps.accounts.backends.EmailOrUsernameBackend" here (login with either).
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
+    {
+        "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
+        "OPTIONS": {"min_length": 10},
+    },
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# These are URL *names* (namespace:name). They resolve once the apps' urls exist.
+LOGIN_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "posts:feed"
+LOGOUT_REDIRECT_URL = "accounts:login"
+
+
+# ---------------------------------------------------------------------------
+# Internationalization — store UTC, convert for display
+# ---------------------------------------------------------------------------
+LANGUAGE_CODE = "en-us"
+TIME_ZONE = "UTC"
+USE_I18N = True
+USE_TZ = True
+
+
+# ---------------------------------------------------------------------------
+# Static & media files
+# ---------------------------------------------------------------------------
+STATIC_URL = "static/"
+STATICFILES_DIRS = [BASE_DIR / "static"]
+STATIC_ROOT = BASE_DIR / "staticfiles"  # `collectstatic` target, never committed
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"  # user uploads, never committed
+
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+}
+
+
+# ---------------------------------------------------------------------------
+# Upload limits (Django-level; the web server gets its own limit in production)
+# ---------------------------------------------------------------------------
+DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024  # whole request body, excluding files
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024  # above this, uploads stream to a temp file
+
+# Project-specific limits, read by forms/validators so they live in ONE place.
+SOCIAL = {
+    "POST_IMAGE_MAX_BYTES": 5 * 1024 * 1024,
+    "POST_MAX_IMAGES": 10,
+    "AVATAR_MAX_BYTES": 2 * 1024 * 1024,
+    "ALLOWED_IMAGE_FORMATS": ("JPEG", "PNG", "WEBP"),
+    "CAPTION_MAX_LENGTH": 2200,
+    "COMMENT_MAX_LENGTH": 1000,
+    "BIO_MAX_LENGTH": 150,
+    "FEED_PAGE_SIZE": 20,
+}
+
+
+# ---------------------------------------------------------------------------
+# Logging — to stdout; the process manager / container collects it
+# ---------------------------------------------------------------------------
+LOG_LEVEL = config("DJANGO_LOG_LEVEL", default="INFO")
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "{asctime} {levelname} {name} {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "verbose"},
+    },
+    "root": {"handlers": ["console"], "level": LOG_LEVEL},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+        "apps": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
+    },
+}

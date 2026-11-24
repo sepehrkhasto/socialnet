@@ -1,0 +1,4 @@
+-r base.txt
+
+django-debug-toolbar>=5.0,<9
+ruff>=0.15

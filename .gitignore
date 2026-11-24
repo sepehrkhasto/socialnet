@@ -1,0 +1,34 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# --- Virtual environment ---
+.venv/
+venv/
+
+# --- Secrets: NEVER commit. Commit .env.example instead ---
+.env
+.env.*
+!.env.example
+
+# --- Django runtime files ---
+media/
+staticfiles/
+*.sqlite3
+*.log
+
+# --- Tests / tooling caches ---
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# --- PyCharm: keep personal IDE state out of the repo ---
+.idea/
+
+# --- OS junk ---
+Thumbs.db
+desktop.ini
+.DS_Store

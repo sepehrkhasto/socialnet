@@ -1,0 +1,22 @@
+# Tooling config only (this project is not a pip package).
+# Usage:  ruff check .        → find problems
+#         ruff check . --fix  → fix the safe ones
+#         ruff format .       → auto-format the code
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",  # pycodestyle + pyflakes (real bugs: unused imports, undefined names)
+    "I",            # import sorting
+    "B",            # bugbear: likely bugs (mutable default args, ...)
+    "DJ",           # Django-specific rules (e.g. models need __str__)
+    "UP",           # modern Python syntax
+    "SIM",          # simplifications
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["apps", "config"]
