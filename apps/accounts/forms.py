@@ -44,6 +44,11 @@ class SignupForm(forms.Form):
 
 
 class LoginForm(AuthenticationForm):
+    error_messages = {
+        **AuthenticationForm.error_messages,
+        "invalid_login": "Incorrect username or password.",
+    }
+
     def clean_username(self):
         username = self.cleaned_data["username"].strip().lower()
         return username

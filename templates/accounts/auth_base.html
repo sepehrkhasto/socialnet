@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{# Shared two-panel layout for every logged-out page: brand on the left, form on the right. #}
+{% block content %}
+<div class="auth">
+  <aside class="auth__brand">
+    <a class="wordmark wordmark--light" href="{% url 'core:home' %}">
+      <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+        <circle cx="28" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+      </svg>
+      halqe
+    </a>
+
+    <p class="auth__tagline">Your people, close by.</p>
+
+    <svg class="rings" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <defs>
+        <clipPath id="ring-link">
+          <circle cx="275" cy="166" r="95"/>
+        </clipPath>
+      </defs>
+      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="44"/>
+      <circle class="rings__ring rings__ring--b" cx="380" cy="300" r="170" stroke-width="44"/>
+      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="44" clip-path="url(#ring-link)"/>
+      <circle class="rings__ring rings__ring--c" cx="430" cy="120" r="40" stroke-width="20"/>
+    </svg>
+  </aside>
+
+  <section class="auth__panel">
+    <a class="wordmark wordmark--compact" href="{% url 'core:home' %}">
+      <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+        <circle cx="28" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+      </svg>
+      halqe
+    </a>
+
+    <div class="auth__body">
+      {% block auth_body %}{% endblock %}
+    </div>
+  </section>
+</div>
+{% endblock %}

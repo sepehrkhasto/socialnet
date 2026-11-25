@@ -1,0 +1,50 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Log in{% endblock %}
+
+{% block auth_body %}
+  <h1 class="auth__title">Log in</h1>
+  <p class="auth__lead">Use the username you signed up with.</p>
+
+  <form class="form" method="post" novalidate data-submit-guard>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+
+    {% if form.non_field_errors %}
+    <div class="form__alert" role="alert">
+      {% for error in form.non_field_errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="field">
+      <label class="field__label" for="id_username">Username</label>
+      <input class="field__input" type="text" name="username" id="id_username"
+             value="{{ form.username.value|default_if_none:'' }}"
+             autocomplete="username" autocapitalize="none" spellcheck="false"
+             maxlength="30" required autofocus
+             aria-describedby="username-error"
+             {% if form.username.errors %}aria-invalid="true"{% endif %}>
+      <p class="field__error" id="username-error">{% for error in form.username.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="id_password">Password</label>
+      <div class="field__control">
+        <input class="field__input" type="password" name="password" id="id_password"
+               autocomplete="current-password" required
+               aria-describedby="password-error"
+               {% if form.password.errors %}aria-invalid="true"{% endif %}>
+        <button class="field__reveal" type="button" data-reveal="id_password" aria-pressed="false">Show</button>
+      </div>
+      <p class="field__error" id="password-error">{% for error in form.password.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <p class="form__aside"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+
+    <button class="button" type="submit" data-busy-label="Logging in…">Log in</button>
+  </form>
+
+  <p class="auth__switch">New here? <a href="{% url 'accounts:signup' %}">Create an account</a></p>
+{% endblock %}

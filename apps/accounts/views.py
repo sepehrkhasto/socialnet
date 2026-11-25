@@ -1,14 +1,22 @@
 from typing import Any
 
 from django.conf import settings
+from django.contrib.auth.views import (
+    LoginView,
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponseBase
 from django.shortcuts import redirect, render
+from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
 
-from .forms import SignupForm
+from .forms import LoginForm, SignupForm
 from .services import register_user
 
 
@@ -42,3 +50,29 @@ class SignUpView(View):
             else:
                 return redirect("accounts:login")
         return render(request, self.template_name, {"form": form})
+
+
+class SignInView(LoginView):
+    template_name = "accounts/login.html"
+    authentication_form = LoginForm
+    redirect_authenticated_user = True
+
+
+class ResetPasswordView(PasswordResetView):
+    template_name = "accounts/password_reset.html"
+    email_template_name = "accounts/emails/password_reset.txt"
+    subject_template_name = "accounts/emails/password_reset_subject.txt"
+    success_url = reverse_lazy("accounts:password_reset_done")
+
+
+class ResetPasswordDoneView(PasswordResetDoneView):
+    template_name = "accounts/password_reset_sent.html"
+
+
+class ResetPasswordConfirmView(PasswordResetConfirmView):
+    template_name = "accounts/password_reset_confirm.html"
+    success_url = reverse_lazy("accounts:password_reset_complete")
+
+
+class ResetPasswordCompleteView(PasswordResetCompleteView):
+    template_name = "accounts/password_reset_complete.html"

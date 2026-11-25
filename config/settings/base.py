@@ -145,7 +145,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # These are URL *names* (namespace:name). They resolve once the apps' urls exist.
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "posts:feed"
+LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "accounts:login"
 
 
@@ -216,3 +216,5 @@ LOGGING = {
         "apps": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
     },
 }
+
+PASSWORD_RESET_TIMEOUT = 60 * 60  # one hour, in seconds

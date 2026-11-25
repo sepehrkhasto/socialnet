@@ -445,3 +445,70 @@ a:hover {
     padding-block: var(--s4);
   }
 }
+
+/* ==========================================================================
+   App shell (temporary home page until the feed exists)
+   ========================================================================== */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--s4) var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+
+.button--quiet {
+  width: auto;
+  padding: var(--s2) var(--s4);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  background: var(--mist);
+}
+
+.button--quiet:hover {
+  background: var(--line);
+}
+
+.placeholder {
+  max-width: 36rem;
+  margin: var(--s7) auto;
+  padding-inline: var(--s5);
+}
+
+.placeholder__title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.placeholder__text {
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+/* ==========================================================================
+   Auth extras: helper links and notes
+   ========================================================================== */
+.form__aside {
+  margin-top: calc(var(--s3) * -1);
+  font-size: var(--text-sm);
+  text-align: right;
+}
+
+.auth__note {
+  margin-top: var(--s5);
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-field);
+  background: var(--mist);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.button--link {
+  margin-top: var(--s6);
+  text-decoration: none;
+}
+
+.button--link:hover {
+  color: var(--paper);
+}
