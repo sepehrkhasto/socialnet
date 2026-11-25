@@ -1,15 +1,25 @@
+from typing import Any
+
 from django.core.exceptions import ValidationError
+from django.http import HttpRequest, HttpResponseBase
 from django.shortcuts import redirect, render
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
-
+from django.conf import settings
 from .forms import SignupForm
 from .services import register_user
 
 
 class SignUpView(View):
     template_name = "accounts/signup.html"
+
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
+
+        if request.user.is_authenticated:
+            return redirect(settings.LOGIN_REDIRECT_URL)
+
+        super().dispatch(request, *args, **kwargs)
 
     def get(self, request):
         form = SignupForm()
