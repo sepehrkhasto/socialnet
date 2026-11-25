@@ -4,8 +4,8 @@ from django.urls import include, path
 
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
+    path("accounts/", include("apps.accounts.urls")),
     # Uncomment each line once that app has its own urls.py with `app_name = "..."`:
-    # path("accounts/", include("apps.accounts.urls")),
     # path("", include("apps.posts.urls")),
     # path("", include("apps.relationships.urls")),
     # path("reports/", include("apps.moderation.urls")),
