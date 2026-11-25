@@ -1,0 +1,37 @@
+// halqe — small progressive enhancements. Every page works without this file.
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Show / hide password
+  document.querySelectorAll("[data-reveal]").forEach((button) => {
+    const input = document.getElementById(button.dataset.reveal);
+    if (!input) return;
+
+    button.addEventListener("click", () => {
+      const showing = input.type === "text";
+      input.type = showing ? "password" : "text";
+      button.textContent = showing ? "Show" : "Hide";
+      button.setAttribute("aria-pressed", String(!showing));
+      input.focus();
+    });
+  });
+
+  // Stop double submits: disable the button once the form is on its way
+  document.querySelectorAll("form[data-submit-guard]").forEach((form) => {
+    form.addEventListener("submit", () => {
+      const button = form.querySelector('button[type="submit"]');
+      if (!button || button.disabled) return;
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      if (button.dataset.busyLabel) button.textContent = button.dataset.busyLabel;
+    });
+  });
+
+  // After a failed submit, put the cursor on the first field that needs fixing
+  const firstInvalid = document.querySelector('[aria-invalid="true"]');
+  if (firstInvalid) firstInvalid.focus();
+
+  // Messages fade out on their own after a few seconds
+  document.querySelectorAll(".toast").forEach((toast) => {
+    setTimeout(() => toast.remove(), 6000);
+  });
+});

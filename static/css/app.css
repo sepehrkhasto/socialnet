@@ -1,0 +1,447 @@
+/* ==========================================================================
+   halqe — design tokens
+   Change the brand here; nothing below should hard-code a colour or size.
+   ========================================================================== */
+:root {
+  /* Colour */
+  --lapis: #2a3bb7;        /* brand, primary actions */
+  --lapis-deep: #1f2c8f;   /* pressed / hover on lapis */
+  --turquoise: #3bb7a8;    /* accent, focus ring */
+  --saffron: #f0b23e;      /* small highlights only */
+  --ink: #1c1b33;          /* text */
+  --ink-soft: #5b5a75;     /* secondary text */
+  --line: #d9dbe8;         /* borders */
+  --mist: #f4f5fa;         /* input background */
+  --paper: #ffffff;        /* page surface */
+  --danger: #c8323f;       /* errors */
+  --danger-wash: #fdeef0;
+
+  /* Type */
+  --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-sm: 0.875rem;     /* 14 */
+  --text-md: 1rem;         /* 16 */
+  --text-lg: 1.25rem;      /* 20 */
+  --text-xl: 1.75rem;      /* 28 */
+  --text-2xl: 2.75rem;     /* 44 */
+
+  /* Space (4px base) */
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+  --s7: 3rem;
+
+  /* Shape */
+  --radius-field: 10px;
+  --radius-pill: 999px;
+  --focus: 0 0 0 3px var(--paper), 0 0 0 6px var(--turquoise);
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--lapis);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--lapis-deep);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 6px;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--s4);
+  top: -100px;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: var(--radius-pill);
+  z-index: 10;
+}
+
+.skip-link:focus {
+  top: var(--s4);
+}
+
+/* ==========================================================================
+   Wordmark
+   ========================================================================== */
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+  color: var(--lapis);
+}
+
+.wordmark:hover {
+  color: var(--lapis);
+}
+
+.wordmark__mark {
+  width: 2rem;
+  height: auto;
+}
+
+.wordmark--light,
+.wordmark--light:hover {
+  color: var(--paper);
+}
+
+.wordmark__mark circle:first-child {
+  stroke: var(--turquoise);
+}
+
+/* ==========================================================================
+   Auth layout: brand panel + form panel
+   ========================================================================== */
+.auth {
+  display: grid;
+  grid-template-columns: minmax(320px, 5fr) 7fr;
+  min-height: 100vh;
+}
+
+.auth__brand {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s7);
+  padding: var(--s6);
+  background: var(--lapis);
+  color: var(--paper);
+}
+
+.auth__tagline {
+  position: relative;
+  z-index: 1;
+  max-width: 9ch;
+  font-size: var(--text-2xl);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+}
+
+.auth__panel {
+  display: flex;
+  flex-direction: column;
+  padding: var(--s6) var(--s5);
+}
+
+.auth__body {
+  width: 100%;
+  max-width: 26rem;
+  margin: auto;
+  padding-block: var(--s6);
+}
+
+.auth__title {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.auth__lead {
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+.auth__switch {
+  margin-top: var(--s5);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.auth__switch a {
+  font-weight: 500;
+}
+
+.wordmark--compact {
+  display: none;
+}
+
+/* The rings: the one memorable thing on the page */
+.rings {
+  position: absolute;
+  right: -22%;
+  bottom: -18%;
+  width: 125%;
+  max-width: 820px;
+  height: auto;
+}
+
+.rings__ring--a {
+  stroke: var(--turquoise);
+}
+
+.rings__ring--b {
+  stroke: var(--paper);
+}
+
+.rings__ring--c {
+  stroke: var(--saffron);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rings__ring--a {
+    animation: ring-in-left 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .rings__ring--b {
+    animation: ring-in-right 1100ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  .rings__ring--c {
+    animation: ring-pop 500ms 900ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+}
+
+@keyframes ring-in-left {
+  from {
+    transform: translateX(-70px);
+  }
+}
+
+@keyframes ring-in-right {
+  from {
+    transform: translateX(70px);
+  }
+}
+
+@keyframes ring-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* ==========================================================================
+   Form
+   ========================================================================== */
+.form {
+  display: grid;
+  gap: var(--s5);
+  margin-top: var(--s6);
+}
+
+.form__alert {
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--danger);
+  border-radius: 4px var(--radius-field) var(--radius-field) 4px;
+  background: var(--danger-wash);
+  color: var(--danger);
+  font-size: var(--text-sm);
+}
+
+.field {
+  display: grid;
+  gap: var(--s1);
+}
+
+.field__label {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.field__control {
+  position: relative;
+}
+
+.field__input {
+  width: 100%;
+  padding: var(--s3) var(--s4);
+  font: inherit;
+  color: var(--ink);
+  background: var(--mist);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-field);
+  transition: border-color 120ms, background-color 120ms;
+}
+
+.field__input:hover {
+  border-color: var(--line);
+}
+
+.field__input:focus-visible {
+  border-color: var(--turquoise);
+  background: var(--paper);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--turquoise) 30%, transparent);
+  border-radius: var(--radius-field);
+}
+
+.field__control .field__input {
+  padding-right: 4.5rem;
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: var(--danger-wash);
+}
+
+.field__help {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.field__error {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--danger);
+}
+
+.field__error:empty {
+  display: none;
+}
+
+.field__reveal {
+  position: absolute;
+  top: 50%;
+  right: var(--s2);
+  transform: translateY(-50%);
+  padding: var(--s1) var(--s3);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--lapis);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.field__reveal:hover {
+  background: color-mix(in srgb, var(--lapis) 8%, transparent);
+}
+
+/* ==========================================================================
+   Button
+   ========================================================================== */
+.button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: var(--s3) var(--s5);
+  font: inherit;
+  font-weight: 700;
+  color: var(--paper);
+  background: var(--lapis);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition: background-color 120ms, transform 120ms;
+}
+
+.button:hover {
+  background: var(--lapis-deep);
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.button[aria-busy="true"] {
+  opacity: 0.75;
+  cursor: progress;
+}
+
+/* ==========================================================================
+   Messages (toasts)
+   ========================================================================== */
+.toasts {
+  position: fixed;
+  top: var(--s4);
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  gap: var(--s2);
+  z-index: 20;
+  width: min(28rem, calc(100% - 2rem));
+}
+
+.toast {
+  padding: var(--s3) var(--s4);
+  border-radius: var(--radius-field);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.toast--success {
+  background: var(--lapis);
+}
+
+.toast--error {
+  background: var(--danger);
+}
+
+/* ==========================================================================
+   Small screens: the brand panel shrinks to a header band
+   ========================================================================== */
+@media (max-width: 820px) {
+  .auth {
+    grid-template-columns: 1fr;
+  }
+
+  .auth__brand {
+    display: none;
+  }
+
+  .wordmark--compact {
+    display: inline-flex;
+  }
+
+  .auth__panel {
+    padding: var(--s5) var(--s4);
+  }
+
+  .auth__body {
+    margin: var(--s5) auto 0;
+    padding-block: var(--s4);
+  }
+}
