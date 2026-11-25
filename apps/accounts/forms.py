@@ -1,4 +1,5 @@
 from django import forms
+from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
@@ -9,8 +10,8 @@ from .validators import username_validator, validate_username_not_reserved
 class SignupForm(forms.Form):
     username = forms.CharField(max_length=30)
     email = forms.EmailField()
-    password1 = forms.CharField(widget=forms.PasswordInput)
-    password2 = forms.CharField(widget=forms.PasswordInput)
+    password1 = forms.CharField(widget=forms.PasswordInput, strip=False)
+    password2 = forms.CharField(widget=forms.PasswordInput, strip=False)
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -39,5 +40,10 @@ class SignupForm(forms.Form):
                 validate_password(password1, user=candidate)
             except ValidationError as error:
                 self.add_error("password1", error)
-
         return cleaned
+
+
+class LoginForm(AuthenticationForm):
+    def clean_username(self):
+        username = self.cleaned_data["username"].strip().lower()
+        return username
