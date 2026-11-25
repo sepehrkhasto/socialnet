@@ -3,6 +3,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .models import User
+from .validators import username_validator, validate_username_not_reserved
 
 
 class SignupForm(forms.Form):
@@ -18,6 +19,8 @@ class SignupForm(forms.Form):
 
     def clean_username(self):
         username = self.cleaned_data["username"].strip().lower()
+        username_validator(username)
+        validate_username_not_reserved(username)
         return username
 
     def clean(self):
