@@ -1,6 +1,8 @@
 from django.core.exceptions import ValidationError
 from django.shortcuts import redirect, render
+from django.utils.decorators import method_decorator
 from django.views import View
+from django.views.decorators.debug import sensitive_post_parameters
 
 from .forms import SignupForm
 from .services import register_user
@@ -13,6 +15,7 @@ class SignUpView(View):
         form = SignupForm()
         return render(request, self.template_name, {"form": form})
 
+    @method_decorator(sensitive_post_parameters("email", "password1", "password2"))
     def post(self, request):
         form = SignupForm(request.POST)
         if form.is_valid():
