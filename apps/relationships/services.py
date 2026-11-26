@@ -108,3 +108,11 @@ def unblock_user(*, blocker, blocked):
         return
 
     logger.info("Block removed: blocker_id=%s blocked_id=%s", blocker.pk, blocked.pk)
+
+
+@transaction.atomic
+def approve_all_follow_requests(*, owner):
+    follow_requests = FollowRequest.objects.filter(target=owner).select_related("requester")
+
+    for req in follow_requests:
+        approve_follow_request(requester=req.requester, owner=owner)
