@@ -10,6 +10,8 @@ from datetime import timedelta
 from pathlib import Path
 
 from decouple import Csv, config
+from django.templatetags.static import static
+from django.urls import reverse_lazy
 
 # config/settings/base.py -> parents[2] is the repository root (where manage.py lives)
 BASE_DIR = Path(__file__).resolve().parents[2]
@@ -29,6 +31,12 @@ ADMIN_URL = config("DJANGO_ADMIN_URL", default="admin/")
 # ---------------------------------------------------------------------------
 # Applications
 # ---------------------------------------------------------------------------
+# The admin theme must come before django.contrib.admin: it replaces the
+# admin's templates, and Django uses the first template it finds.
+ADMIN_THEME_APPS = [
+    "unfold",
+]
+
 DJANGO_APPS = [
     "django.contrib.admin",
     "django.contrib.auth",
@@ -51,7 +59,7 @@ LOCAL_APPS = [
     "apps.matching",
 ]
 
-INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
+INSTALLED_APPS = ADMIN_THEME_APPS + DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
 
 
 # ---------------------------------------------------------------------------
@@ -249,3 +257,120 @@ LOGGING = {
 }
 
 PASSWORD_RESET_TIMEOUT = 60 * 60  # one hour, in seconds
+
+
+# ---------------------------------------------------------------------------
+# Admin panel theme (django-unfold)
+# Colours are halqe's own: "primary" is lapis, "base" is the blue-grey of the app.
+# ---------------------------------------------------------------------------
+UNFOLD = {
+    "SITE_TITLE": "halqe admin",
+    "SITE_HEADER": "halqe",
+    "SITE_SUBHEADER": "Staff console",
+    "SITE_URL": "/",
+    "SITE_ICON": lambda request: static("img/icon-192.png"),
+    "SITE_FAVICONS": [
+        {
+            "rel": "icon",
+            "sizes": "192x192",
+            "type": "image/png",
+            "href": lambda request: static("img/icon-192.png"),
+        },
+    ],
+    # A coloured badge in the header, so nobody mistakes production for dev.
+    "ENVIRONMENT": "apps.core.admin_theme.environment_callback",
+    "SHOW_HISTORY": True,
+    "SHOW_VIEW_ON_SITE": True,
+    "COLORS": {
+        "base": {
+            "50": "oklch(98.5% .003 278)",
+            "100": "oklch(97.1% .007 278)",
+            "200": "oklch(93% .01 278)",
+            "300": "oklch(87% .015 278)",
+            "400": "oklch(71% .03 278)",
+            "500": "oklch(55% .04 278)",
+            "600": "oklch(49% .043 278)",
+            "700": "oklch(37% .045 280)",
+            "800": "oklch(27% .045 282)",
+            "900": "oklch(23.6% .045 284)",
+            "950": "oklch(18.7% .044 281)",
+        },
+        "primary": {
+            "50": "oklch(97% .02 272)",
+            "100": "oklch(94% .04 272)",
+            "200": "oklch(88% .07 272)",
+            "300": "oklch(80% .11 273)",
+            "400": "oklch(68% .16 272)",
+            "500": "oklch(55.2% .221 272)",
+            "600": "oklch(48% .21 270)",
+            "700": "oklch(42.8% .194 270)",
+            "800": "oklch(37% .16 270)",
+            "900": "oklch(31% .13 270)",
+            "950": "oklch(23% .09 270)",
+        },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": True,
+        "navigation": [
+            {
+                "title": "People",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Users",
+                        "icon": "person",
+                        "link": reverse_lazy("admin:accounts_user_changelist"),
+                    },
+                    {
+                        "title": "Profiles",
+                        "icon": "badge",
+                        "link": reverse_lazy("admin:accounts_profile_changelist"),
+                    },
+                    {
+                        "title": "Groups",
+                        "icon": "groups",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Relationships",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Follows",
+                        "icon": "person_add",
+                        "link": reverse_lazy("admin:relationships_follow_changelist"),
+                    },
+                    {
+                        "title": "Follow requests",
+                        "icon": "pending",
+                        "link": reverse_lazy("admin:relationships_followrequest_changelist"),
+                    },
+                    {
+                        "title": "Blocks",
+                        "icon": "block",
+                        "link": reverse_lazy("admin:relationships_block_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Security",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Failed logins",
+                        "icon": "lock",
+                        "link": reverse_lazy("admin:axes_accessattempt_changelist"),
+                    },
+                    {
+                        "title": "Login history",
+                        "icon": "history",
+                        "link": reverse_lazy("admin:axes_accesslog_changelist"),
+                    },
+                ],
+            },
+        ],
+    },
+}
