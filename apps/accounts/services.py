@@ -8,6 +8,8 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from apps.relationships.services import approve_all_follow_requests
+
 from .models import User
 
 logger = logging.getLogger(__name__)
@@ -35,7 +37,11 @@ def update_profile(*, profile, bio):
     return profile
 
 
+@transaction.atomic
 def set_privacy(*, profile, is_private):
+    if profile.is_private and not is_private:
+        approve_all_follow_requests(owner=profile.user)
+
     profile.is_private = is_private
     profile.save(update_fields=["is_private", "updated_at"])
     logger.info("Privacy changed: profile_id=%s is_private=%s", profile.pk, is_private)
