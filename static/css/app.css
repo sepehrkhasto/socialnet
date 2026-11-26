@@ -654,83 +654,135 @@ a:hover {
 }
 
 /* ==========================================================================
-   Landing (what "/" shows to logged-out visitors)
-   The page is a dictionary entry: the word itself is the headline.
+   Landing — what "/" shows to logged-out visitors
+   One memorable thing (the hero rings with people on them); everything
+   after it stays quiet: type, space and a single lapis band at the end.
    ========================================================================== */
 .landing {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
+  --landing-max: 72rem;
+  --landing-gutter: clamp(1rem, 4vw, 2rem);
+  --section-space: clamp(4rem, 9vw, 7.5rem);
 }
 
 .landing__header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: var(--s4) var(--s5);
+  gap: var(--s4);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding: var(--s4) var(--landing-gutter);
 }
 
-.landing__main {
-  flex: 1;
+.landing__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+/* Shared section type */
+.section-title {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.section-lead {
+  max-width: 44ch;
+  margin-top: var(--s4);
+  font-size: var(--text-lg);
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* Call-to-action link styled as a button */
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--s3) var(--s6);
+  font-weight: 700;
+  color: var(--paper);
+  text-decoration: none;
+  background: var(--lapis);
+  border-radius: var(--radius-pill);
+  transition: background-color 120ms, transform 120ms;
+}
+
+.cta:hover {
+  color: var(--paper);
+  background: var(--lapis-deep);
+}
+
+.cta:active {
+  transform: translateY(1px);
+}
+
+.cta:focus-visible {
+  border-radius: var(--radius-pill);
+}
+
+.cta--light {
+  color: var(--lapis);
+  background: var(--paper);
+}
+
+.cta--light:hover {
+  color: var(--lapis-deep);
+  background: var(--mist);
+}
+
+/* ---- Hero ---------------------------------------------------------------- */
+.hero {
   display: grid;
   grid-template-columns: 6fr 5fr;
   align-items: center;
-  gap: var(--s7);
-  width: 100%;
-  max-width: 72rem;
+  gap: clamp(2rem, 5vw, 4rem);
+  max-width: var(--landing-max);
+  min-height: min(46rem, calc(100vh - 4.5rem));
   margin: 0 auto;
-  padding: var(--s6) var(--s5);
+  padding: var(--s5) var(--landing-gutter) var(--s6);
 }
 
-.entry__word {
-  font-size: clamp(4.5rem, 11vw, 8.5rem);
+.hero__word {
+  font-size: clamp(4.5rem, 12vw, 9rem);
   font-weight: 800;
-  line-height: 0.9;
+  line-height: 0.88;
   letter-spacing: -0.065em;
   color: var(--lapis);
 }
 
-.entry__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--s3);
+.hero__pos {
   margin-top: var(--s4);
+  font-size: var(--text-sm);
+  letter-spacing: 0.01em;
   color: var(--ink-soft);
 }
 
-.entry__fa {
-  font-family: Tahoma, "Segoe UI", system-ui, sans-serif;
-  font-size: var(--text-xl);
-  line-height: 1;
-  color: var(--ink);
-}
-
-.entry__pos {
-  font-size: var(--text-sm);
-  letter-spacing: 0.01em;
-}
-
-.entry__senses {
+.hero__senses {
   display: grid;
   gap: var(--s2);
-  margin: var(--s5) 0 0;
+  margin: var(--s4) 0 0;
   padding-left: 1.6em;
   font-size: var(--text-lg);
   line-height: 1.35;
 }
 
-.entry__senses li {
+.hero__senses li {
   padding-left: var(--s2);
 }
 
-.entry__senses li::marker {
+.hero__senses li::marker {
   font-weight: 700;
   color: var(--turquoise);
 }
 
-.landing__pitch {
-  max-width: 36ch;
+.hero__pitch {
+  max-width: 40ch;
   margin-top: var(--s6);
   padding-top: var(--s5);
   border-top: 1px solid var(--line);
@@ -738,7 +790,7 @@ a:hover {
   text-wrap: pretty;
 }
 
-.landing__actions {
+.hero__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -746,58 +798,431 @@ a:hover {
   margin-top: var(--s5);
 }
 
-.landing__cta {
-  width: auto;
-  padding: var(--s3) var(--s6);
-  text-decoration: none;
-}
-
-.landing__cta:hover {
-  color: var(--paper);
-}
-
-.landing__login {
+.hero__login {
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
 
-.landing__login a {
+.hero__login a {
   font-weight: 500;
 }
 
-.landing__art {
+.hero__art {
   width: 100%;
-  max-width: 520px;
+  max-width: 540px;
   height: auto;
   justify-self: center;
+  overflow: visible;
 }
 
 /* On white, the second ring is lapis instead of the auth panel's white. */
-.landing__art .rings__ring--b {
+.hero__art .rings__ring--b {
   stroke: var(--lapis);
 }
 
-.landing__footer {
-  padding: var(--s4) var(--s5);
+/* The people sitting on the rings */
+.bead circle {
+  stroke: var(--paper);
+  stroke-width: 7;
+}
+
+.bead text {
+  font-family: var(--font);
+  font-size: 26px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--paper);
+}
+
+.bead--ink circle { fill: var(--ink); }
+.bead--lapis circle { fill: var(--lapis-deep); }
+.bead--saffron circle { fill: var(--saffron); }
+.bead--saffron text { fill: var(--ink); }
+.bead--turquoise circle { fill: var(--turquoise); }
+.bead--turquoise text { fill: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .bead {
+    animation: ring-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .bead:nth-of-type(1) { animation-delay: 850ms; }
+  .bead:nth-of-type(2) { animation-delay: 940ms; }
+  .bead:nth-of-type(3) { animation-delay: 1030ms; }
+  .bead:nth-of-type(4) { animation-delay: 1120ms; }
+  .bead:nth-of-type(5) { animation-delay: 1210ms; }
+}
+
+/* ---- Profile preview ----------------------------------------------------- */
+.preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: clamp(2rem, 6vw, 5rem);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding: var(--section-space) var(--landing-gutter);
+}
+
+.mock {
+  justify-self: center;
+  width: min(100%, 24rem);
+  padding: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--paper);
+}
+
+.mock__head {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.mock__avatar {
+  display: grid;
+  place-items: center;
+  width: 4.25rem;
+  height: 4.25rem;
+  border-radius: 50%;
+  background: var(--saffron);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 6px var(--turquoise);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.mock__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.mock__badge {
+  padding: 1px var(--s2);
+  border-radius: var(--radius-pill);
+  background: var(--mist);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+
+.mock__bio {
+  margin-top: var(--s1);
   font-size: var(--text-sm);
   color: var(--ink-soft);
 }
 
-@media (max-width: 820px) {
-  .landing__main {
+.mock__stats {
+  display: flex;
+  gap: var(--s5);
+  margin: var(--s5) 0 0;
+}
+
+.mock__stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.mock__stats dt {
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+}
+
+.mock__stats dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.mock__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  margin-top: var(--s5);
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+/* Abstract "photos": one shape on one colour each */
+.mock__tile {
+  aspect-ratio: 1;
+}
+
+.mock__tile--1 { background: radial-gradient(circle at 68% 34%, var(--saffron) 0 22%, transparent 23%), var(--lapis); }
+.mock__tile--2 { background: radial-gradient(circle at 50% 100%, var(--turquoise) 0 45%, transparent 46%), var(--mist); }
+.mock__tile--3 { background: radial-gradient(circle, transparent 0 24%, var(--paper) 25% 34%, transparent 35%), var(--turquoise); }
+.mock__tile--4 { background: radial-gradient(circle at 30% 70%, var(--lapis) 0 28%, transparent 29%), var(--saffron); }
+.mock__tile--5 { background: radial-gradient(circle at 72% 28%, var(--turquoise) 0 14%, transparent 15%), var(--ink); }
+.mock__tile--6 { background: radial-gradient(circle, transparent 0 26%, var(--lapis) 27% 37%, transparent 38%), var(--mist); }
+
+/* ---- Principles ------------------------------------------------------------ */
+.principles {
+  background: var(--mist);
+}
+
+.principles__inner {
+  display: grid;
+  grid-template-columns: 4fr 8fr;
+  gap: clamp(2rem, 5vw, 4rem);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding: var(--section-space) var(--landing-gutter);
+}
+
+.principles__list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s6) var(--s6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.principle {
+  padding-top: var(--s4);
+  border-top: 2px solid var(--line);
+}
+
+.principle__title {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+/* A small ring before each title: the brand mark, not a decoration */
+.principle__title::before {
+  content: "";
+  flex: none;
+  width: 0.85rem;
+  height: 0.85rem;
+  border: 3px solid var(--lapis);
+  border-radius: 50%;
+}
+
+.principle__text {
+  max-width: 38ch;
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+/* ---- Steps (a real sequence, so it is numbered) --------------------------- */
+.steps {
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding: var(--section-space) var(--landing-gutter);
+}
+
+.steps__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s6);
+  margin: var(--s7) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.step {
+  position: relative;
+  counter-increment: step;
+}
+
+/* Each number sits in a ring; the rings are joined like a chain */
+.step::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 3px solid var(--turquoise);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--lapis);
+}
+
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(1.5rem - 1.5px);
+  left: calc(3rem + var(--s3));
+  right: calc(var(--s6) * -1 + var(--s3));
+  height: 3px;
+  border-radius: 3px;
+  background: var(--line);
+}
+
+.step__title {
+  margin: var(--s4) 0 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+
+.step__text {
+  max-width: 34ch;
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+/* ---- Closing band ---------------------------------------------------------- */
+.closing {
+  position: relative;
+  overflow: hidden;
+  background: var(--lapis);
+  color: var(--paper);
+}
+
+.closing__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding: var(--section-space) var(--landing-gutter);
+}
+
+.closing__title {
+  margin: 0;
+  max-width: 12ch;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+}
+
+.closing__text {
+  margin-top: var(--s4);
+  font-size: var(--text-lg);
+  color: color-mix(in srgb, var(--paper) 82%, var(--lapis));
+}
+
+.closing .cta {
+  margin-top: var(--s6);
+}
+
+.closing__rings {
+  position: absolute;
+  right: -6rem;
+  bottom: -9rem;
+  width: min(36rem, 70vw);
+  height: auto;
+  opacity: 0.35;
+}
+
+/* ---- Footer ----------------------------------------------------------------- */
+.landing__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4) var(--s6);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+  padding: var(--s6) var(--landing-gutter);
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.wordmark--small {
+  font-size: var(--text-md);
+}
+
+.wordmark--small .wordmark__mark {
+  width: 1.6rem;
+}
+
+.landing__footer-nav {
+  display: flex;
+  gap: var(--s5);
+}
+
+.landing__footer-nav a {
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.landing__footer-nav a:hover {
+  color: var(--lapis);
+  text-decoration: underline;
+}
+
+.landing__copy {
+  margin-left: auto;
+}
+
+/* ---- Smaller screens ----------------------------------------------------- */
+@media (max-width: 900px) {
+  .hero,
+  .preview,
+  .principles__inner {
     grid-template-columns: 1fr;
-    gap: var(--s4);
-    padding: var(--s4);
   }
 
-  .landing__art {
+  .hero {
+    min-height: 0;
+    padding-top: var(--s4);
+  }
+
+  .hero__art {
     order: -1;
-    max-width: 200px;
+    max-width: 260px;
     justify-self: start;
   }
 
-  .landing__header,
-  .landing__footer {
-    padding-inline: var(--s4);
+  .mock {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .principles__list,
+  .steps__list {
+    grid-template-columns: 1fr;
+  }
+
+  /* The chain turns vertical: the line runs down from each ring */
+  .step {
+    padding-left: calc(3rem + var(--s4));
+    min-height: 3rem;
+  }
+
+  .step::before {
+    position: absolute;
+    top: 0;
+    left: 0;
+  }
+
+  .step:not(:last-child)::after {
+    top: calc(3rem + var(--s2));
+    bottom: calc(var(--s6) * -1 + var(--s2));
+    left: calc(1.5rem - 1.5px);
+    right: auto;
+    width: 3px;
+    height: auto;
+  }
+
+  .step__title {
+    margin-top: var(--s2);
+  }
+
+  .landing__copy {
+    margin-left: 0;
+    width: 100%;
   }
 }

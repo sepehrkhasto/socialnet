@@ -1,13 +1,18 @@
 {% extends "base.html" %}
 
-{% block title %}Your people, close by{% endblock %}
+{% block title %}A social network for your circle{% endblock %}
 
 {% block meta %}
-<meta name="description" content="halqe is a small social network for the circle of people you keep close.">
+<meta name="description" content="halqe is a small social network for the people you keep close. Share your days, follow your friends and keep your account as private as you like.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="halqe">
+<meta property="og:title" content="halqe: a social network for your circle">
+<meta property="og:description" content="Share your days with the people you keep close.">
 {% endblock %}
 
 {% block content %}
 <div class="landing">
+
   <header class="landing__header">
     <a class="wordmark" href="{% url 'core:home' %}">
       <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
@@ -16,45 +21,150 @@
       </svg>
       halqe
     </a>
-    <a class="topbar__link" href="{% url 'accounts:login' %}">Log in</a>
+    <nav class="landing__nav" aria-label="Account">
+      <a class="topbar__link" href="{% url 'accounts:login' %}">Log in</a>
+      <a class="button button--compact" href="{% url 'accounts:signup' %}">Create account</a>
+    </nav>
   </header>
 
-  <section class="landing__main" aria-labelledby="landing-word">
-    {# The page is a dictionary entry: the name is the pitch. #}
-    <div class="entry">
-      <h1 class="entry__word" id="landing-word">halqe</h1>
-      <p class="entry__meta">
-        <span class="entry__fa" lang="fa" dir="rtl">حلقه</span>
-        <span class="entry__pos">noun, from Persian</span>
-      </p>
-      <ol class="entry__senses">
+  {# Hero: the page opens as a dictionary entry, because the name is the pitch. #}
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__entry">
+      <h1 class="hero__word" id="hero-title">halqe</h1>
+      <p class="hero__pos">noun, from Persian</p>
+      <ol class="hero__senses">
         <li>A ring.</li>
         <li>The circle of people you keep close.</li>
       </ol>
 
-      <p class="landing__pitch">A social network for that circle. Share what you're up to with the people who actually know you.</p>
+      <p class="hero__pitch">A social network for that circle. Share your days with the people who actually know you, and keep your account as small and private as you like.</p>
 
-      <div class="landing__actions">
-        <a class="button landing__cta" href="{% url 'accounts:signup' %}">Create account</a>
-        <p class="landing__login">Already have one? <a href="{% url 'accounts:login' %}">Log in</a></p>
+      <div class="hero__actions">
+        <a class="cta" href="{% url 'accounts:signup' %}">Create account</a>
+        <p class="hero__login">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
       </div>
     </div>
 
-    <svg class="landing__art" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+    {# Two linked rings, with your people sitting on them. #}
+    <svg class="hero__art" viewBox="0 0 600 600" fill="none" aria-hidden="true">
       <defs>
-        <clipPath id="landing-ring-link">
+        <clipPath id="hero-ring-link">
           <circle cx="275" cy="166" r="95"/>
         </clipPath>
       </defs>
-      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="44"/>
-      <circle class="rings__ring rings__ring--b" cx="380" cy="300" r="170" stroke-width="44"/>
-      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="44" clip-path="url(#landing-ring-link)"/>
-      <circle class="rings__ring rings__ring--c" cx="430" cy="120" r="40" stroke-width="20"/>
+      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="40"/>
+      <circle class="rings__ring rings__ring--b" cx="380" cy="300" r="170" stroke-width="40"/>
+      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="40" clip-path="url(#hero-ring-link)"/>
+      <circle class="rings__ring rings__ring--c" cx="430" cy="120" r="38" stroke-width="18"/>
+
+      <g class="bead bead--ink"><circle cx="83" cy="415" r="30"/><text x="83" y="415">S</text></g>
+      <g class="bead bead--saffron"><circle cx="110" cy="210" r="30"/><text x="110" y="210">A</text></g>
+      <g class="bead bead--lapis"><circle cx="260" cy="497" r="30"/><text x="260" y="497">R</text></g>
+      <g class="bead bead--turquoise"><circle cx="540" cy="242" r="30"/><text x="540" y="242">M</text></g>
+      <g class="bead bead--ink"><circle cx="478" cy="439" r="30"/><text x="478" y="439">K</text></g>
+    </svg>
+  </section>
+
+  {# What a profile looks like: an illustration built from the real profile styles. #}
+  <section class="preview" aria-labelledby="preview-title">
+    <div class="preview__text">
+      <h2 class="section-title" id="preview-title">One page that's yours</h2>
+      <p class="section-lead">Your profile holds a photo, a line about you and everything you post. Friends find it by your username.</p>
+      <p class="section-lead">Make it private, and only the people you approve can see your posts.</p>
+    </div>
+
+    <div class="mock" aria-hidden="true">
+      <div class="mock__head">
+        <span class="mock__avatar">mk</span>
+        <div>
+          <p class="mock__name">@mina.k <span class="mock__badge">Private</span></p>
+          <p class="mock__bio">Tea, trains and my grandmother's garden.</p>
+        </div>
+      </div>
+      <dl class="mock__stats">
+        <div><dt>Posts</dt><dd>24</dd></div>
+        <div><dt>Followers</dt><dd>61</dd></div>
+        <div><dt>Following</dt><dd>58</dd></div>
+      </dl>
+      <div class="mock__grid">
+        <span class="mock__tile mock__tile--1"></span>
+        <span class="mock__tile mock__tile--2"></span>
+        <span class="mock__tile mock__tile--3"></span>
+        <span class="mock__tile mock__tile--4"></span>
+        <span class="mock__tile mock__tile--5"></span>
+        <span class="mock__tile mock__tile--6"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="principles" aria-labelledby="principles-title">
+    <div class="principles__inner">
+      <h2 class="section-title" id="principles-title">Made for a small circle</h2>
+      <ul class="principles__list" role="list">
+        <li class="principle">
+          <h3 class="principle__title">You decide who follows you</h3>
+          <p class="principle__text">Switch to a private account and approve every follow request yourself.</p>
+        </li>
+        <li class="principle">
+          <h3 class="principle__title">Your email stays private</h3>
+          <p class="principle__text">We use it only to reset your password. It never appears on your profile.</p>
+        </li>
+        <li class="principle">
+          <h3 class="principle__title">Keep what matters</h3>
+          <p class="principle__text">Save posts into your own collections and find them again whenever you want.</p>
+        </li>
+        <li class="principle">
+          <h3 class="principle__title">Block anyone, report anything</h3>
+          <p class="principle__text">If someone makes halqe worse, block them or report what they posted.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="steps" aria-labelledby="steps-title">
+    <h2 class="section-title" id="steps-title">Getting started takes a minute</h2>
+    <ol class="steps__list" role="list">
+      <li class="step">
+        <h3 class="step__title">Pick a username</h3>
+        <p class="step__text">Lowercase letters, numbers, dots and underscores. It's how friends find you.</p>
+      </li>
+      <li class="step">
+        <h3 class="step__title">Add a photo and a line about you</h3>
+        <p class="step__text">So the people you know can tell it's really you.</p>
+      </li>
+      <li class="step">
+        <h3 class="step__title">Follow your people</h3>
+        <p class="step__text">Search for friends by username. Private accounts get a follow request.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="closing" aria-labelledby="closing-title">
+    <div class="closing__inner">
+      <h2 class="closing__title" id="closing-title">Start your circle.</h2>
+      <p class="closing__text">It's free, and it takes about a minute.</p>
+      <a class="cta cta--light" href="{% url 'accounts:signup' %}">Create account</a>
+    </div>
+    <svg class="closing__rings" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <circle cx="230" cy="330" r="170" stroke="var(--turquoise)" stroke-width="40"/>
+      <circle cx="380" cy="300" r="170" stroke="var(--paper)" stroke-opacity="0.9" stroke-width="40"/>
     </svg>
   </section>
 
   <footer class="landing__footer">
-    <p>&copy; {% now "Y" %} halqe</p>
+    <a class="wordmark wordmark--small" href="{% url 'core:home' %}">
+      <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+        <circle cx="28" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+      </svg>
+      halqe
+    </a>
+    <nav class="landing__footer-nav" aria-label="Footer">
+      <a href="{% url 'accounts:login' %}">Log in</a>
+      <a href="{% url 'accounts:signup' %}">Create account</a>
+    </nav>
+    <p class="landing__copy">&copy; {% now "Y" %} halqe</p>
   </footer>
+
 </div>
 {% endblock %}
