@@ -28,6 +28,11 @@
   </aside>
 
   <section class="auth__panel">
+    <div class="app-backdrop auth__backdrop" aria-hidden="true">
+      <span class="app-backdrop__ring app-backdrop__ring--a"></span>
+      <span class="app-backdrop__ring app-backdrop__ring--b"></span>
+      <span class="app-backdrop__ring app-backdrop__ring--c"></span>
+    </div>
     <a class="wordmark wordmark--compact" href="{% url 'core:home' %}">
       <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>

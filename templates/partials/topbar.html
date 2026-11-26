@@ -1,4 +1,4 @@
-<header class="topbar">
+<header class="topbar glass-bar">
   <a class="wordmark" href="{% url 'core:home' %}">
     <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
       <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
@@ -9,7 +9,10 @@
 
   <nav class="topbar__nav" aria-label="Account">
     {% if user.is_authenticated %}
-    <a class="topbar__link" href="{% url 'profile' username=user.username %}">@{{ user.username }}</a>
+    <a class="topbar__me" href="{% url 'profile' username=user.username %}">
+      <img class="topbar__avatar" src="{{ user.profile.avatar_url }}" alt="" width="28" height="28">
+      @{{ user.username }}
+    </a>
     <form method="post" action="{% url 'accounts:logout' %}">
       {% csrf_token %}
       <button class="button button--quiet" type="submit">Log out</button>

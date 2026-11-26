@@ -37,6 +37,16 @@
   --radius-field: 10px;
   --radius-pill: 999px;
   --focus: 0 0 0 3px var(--paper), 0 0 0 6px var(--turquoise);
+
+  /* Glass: translucent surfaces that blur what's behind them */
+  --radius-card: 28px;
+  --glass-fill: color-mix(in srgb, var(--paper) 64%, transparent);
+  --glass-fill-solid: color-mix(in srgb, var(--paper) 92%, transparent);
+  --glass-edge: color-mix(in srgb, var(--paper) 80%, transparent);
+  --glass-blur: blur(24px) saturate(170%);
+  --glass-shadow:
+    inset 0 1px 0 color-mix(in srgb, var(--paper) 90%, transparent),
+    0 12px 40px -16px color-mix(in srgb, var(--ink) 28%, transparent);
 }
 
 /* ==========================================================================
@@ -405,15 +415,18 @@ a:hover {
 
 .toast {
   padding: var(--s3) var(--s4);
-  border-radius: var(--radius-field);
-  background: var(--ink);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   color: var(--paper);
   font-size: var(--text-sm);
   font-weight: 500;
 }
 
 .toast--success {
-  background: var(--lapis);
+  background: color-mix(in srgb, var(--lapis) 88%, transparent);
 }
 
 .toast--error {
@@ -447,46 +460,6 @@ a:hover {
 }
 
 /* ==========================================================================
-   App shell (temporary home page until the feed exists)
-   ========================================================================== */
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: var(--s4) var(--s5);
-  border-bottom: 1px solid var(--line);
-}
-
-.button--quiet {
-  width: auto;
-  padding: var(--s2) var(--s4);
-  font-size: var(--text-sm);
-  color: var(--ink);
-  background: var(--mist);
-}
-
-.button--quiet:hover {
-  background: var(--line);
-}
-
-.placeholder {
-  max-width: 36rem;
-  margin: var(--s7) auto;
-  padding-inline: var(--s5);
-}
-
-.placeholder__title {
-  font-size: var(--text-xl);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.placeholder__text {
-  margin-top: var(--s2);
-  color: var(--ink-soft);
-}
-
-/* ==========================================================================
    Auth extras: helper links and notes
    ========================================================================== */
 .form__aside {
@@ -514,146 +487,6 @@ a:hover {
 }
 
 /* ==========================================================================
-   Top bar navigation
-   ========================================================================== */
-.topbar__nav {
-  display: flex;
-  align-items: center;
-  gap: var(--s4);
-}
-
-.topbar__link {
-  font-size: var(--text-sm);
-  font-weight: 500;
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.topbar__link:hover {
-  color: var(--lapis);
-}
-
-.button--compact {
-  width: auto;
-  padding: var(--s2) var(--s4);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.button--compact:hover {
-  color: var(--paper);
-}
-
-/* ==========================================================================
-   Profile
-   ========================================================================== */
-.profile {
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: var(--s7) var(--s5);
-}
-
-.profile__header {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: var(--s6);
-  align-items: center;
-}
-
-.profile__avatar {
-  width: 8rem;
-  height: 8rem;
-  border-radius: 50%;
-  object-fit: cover;
-  background: var(--mist);
-  box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--turquoise);
-}
-
-.profile__name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s3);
-  font-size: var(--text-xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-}
-
-.profile__badge {
-  padding: 2px var(--s3);
-  border-radius: var(--radius-pill);
-  background: var(--mist);
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  letter-spacing: 0;
-}
-
-.profile__bio {
-  margin-top: var(--s3);
-  max-width: 40ch;
-  white-space: pre-line;
-}
-
-.profile__bio--empty {
-  color: var(--ink-soft);
-}
-
-.profile__stats {
-  display: flex;
-  gap: var(--s6);
-  margin: var(--s5) 0 0;
-}
-
-.profile__stats div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-
-.profile__stats dt {
-  font-size: var(--text-sm);
-  color: var(--ink-soft);
-}
-
-.profile__stats dd {
-  margin: 0;
-  font-size: var(--text-lg);
-  font-weight: 700;
-}
-
-.profile__posts {
-  margin-top: var(--s7);
-  padding-top: var(--s6);
-  border-top: 1px solid var(--line);
-}
-
-.empty {
-  color: var(--ink-soft);
-  text-align: center;
-}
-
-@media (max-width: 600px) {
-  .profile {
-    padding: var(--s5) var(--s4);
-  }
-
-  .profile__header {
-    grid-template-columns: 1fr;
-    gap: var(--s4);
-  }
-
-  .profile__avatar {
-    width: 6rem;
-    height: 6rem;
-  }
-
-  .profile__stats {
-    gap: var(--s5);
-  }
-}
-
-/* ==========================================================================
    Landing — what "/" shows to logged-out visitors
    One memorable thing (the hero rings with people on them); everything
    after it stays quiet: type, space and a single lapis band at the end.
@@ -665,13 +498,16 @@ a:hover {
 }
 
 .landing__header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  max-width: var(--landing-max);
-  margin: 0 auto;
-  padding: var(--s4) var(--landing-gutter);
+  padding-block: var(--s3);
+  /* full-width glass bar, content lined up with the page column */
+  padding-inline: max(var(--landing-gutter), calc((100% - var(--landing-max)) / 2 + var(--landing-gutter)));
 }
 
 .landing__nav {
@@ -1239,11 +1075,6 @@ a:hover {
   color: var(--ink);
 }
 
-.edit {
-  max-width: 34rem;
-  margin: 0 auto;
-  padding: var(--s7) var(--s5);
-}
 
 .edit__header {
   display: flex;
@@ -1312,12 +1143,531 @@ a:hover {
 }
 
 @media (max-width: 600px) {
-  .edit {
-    padding: var(--s5) var(--s4);
-  }
-
   .field__meta {
     flex-direction: column;
     gap: var(--s1);
+  }
+}
+
+/* ==========================================================================
+   Glass
+   Surfaces are translucent and blur what is behind them. Behind every app
+   page sits the same soft, out-of-focus pair of brand rings, so the glass
+   always has colour to bend. Text on glass stays dark ink for contrast.
+   ========================================================================== */
+.glass {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+}
+
+.glass-bar {
+  background: color-mix(in srgb, var(--paper) 68%, transparent);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+/* Browsers without blur, and people who ask for less transparency, get solid surfaces */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass,
+  .glass-bar {
+    background: var(--glass-fill-solid);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass,
+  .glass-bar,
+  .toast {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .toast {
+    color: var(--ink);
+  }
+}
+
+/* The out-of-focus rings behind the app */
+.app-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--mist);
+}
+
+.app-backdrop__ring {
+  position: absolute;
+  aspect-ratio: 1;
+  border-style: solid;
+  border-radius: 50%;
+  filter: blur(46px);
+}
+
+.app-backdrop__ring--a {
+  top: -16rem;
+  left: -14rem;
+  width: 44rem;
+  border-width: 5rem;
+  border-color: var(--turquoise);
+  opacity: 0.5;
+}
+
+.app-backdrop__ring--b {
+  top: 28vh;
+  right: -16rem;
+  width: 42rem;
+  border-width: 4.5rem;
+  border-color: var(--lapis);
+  opacity: 0.32;
+}
+
+.app-backdrop__ring--c {
+  bottom: -6rem;
+  left: 38%;
+  width: 15rem;
+  border-width: 2.5rem;
+  border-color: var(--saffron);
+  opacity: 0.45;
+}
+
+/* ==========================================================================
+   App shell: top bar, tab bar, page column
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s3) var(--s5);
+  padding-top: max(var(--s3), env(safe-area-inset-top));
+}
+
+.topbar__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.topbar__link {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.topbar__link:hover {
+  color: var(--lapis);
+}
+
+.topbar__me {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: 3px var(--s3) 3px 3px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--ink);
+  text-decoration: none;
+  transition: background-color 120ms;
+}
+
+.topbar__me:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.topbar__avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--mist);
+}
+
+.button--quiet {
+  width: auto;
+  padding: var(--s2) var(--s4);
+  font-size: var(--text-sm);
+  color: var(--ink);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.button--quiet:hover {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 11%, transparent);
+}
+
+.button--compact {
+  width: auto;
+  padding: var(--s2) var(--s4);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.button--compact:hover {
+  color: var(--paper);
+}
+
+.app-main {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: var(--s6) var(--s5) var(--s7);
+}
+
+/* Floating tab bar: phones only */
+.tabbar {
+  display: none;
+}
+
+/* ==========================================================================
+   Home (until the feed exists)
+   ========================================================================== */
+.welcome {
+  padding: var(--s6);
+}
+
+.welcome__title {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.welcome__text {
+  max-width: 40ch;
+  margin-top: var(--s2);
+  color: var(--ink-soft);
+}
+
+.welcome__action {
+  margin-top: var(--s5);
+}
+
+/* ==========================================================================
+   Profile
+   ========================================================================== */
+.profile {
+  display: grid;
+  gap: var(--s4);
+}
+
+.profile__card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "avatar name"
+    "avatar bio"
+    "avatar edit"
+    "avatar stats";
+  column-gap: var(--s6);
+  align-items: start;
+  padding: var(--s6);
+}
+
+.profile__avatar {
+  grid-area: avatar;
+  align-self: center;
+  width: 8rem;
+  height: 8rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--mist);
+  box-shadow: 0 0 0 4px var(--paper), 0 0 0 7px var(--turquoise);
+}
+
+.profile__name {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.profile__badge {
+  padding: 2px var(--s3);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.profile__bio {
+  grid-area: bio;
+  max-width: 42ch;
+  margin-top: var(--s3);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.profile__bio--empty {
+  color: var(--ink-soft);
+}
+
+.profile__edit {
+  grid-area: edit;
+  justify-self: start;
+  margin-top: var(--s4);
+}
+
+.profile__stats {
+  grid-area: stats;
+  display: flex;
+  gap: var(--s6);
+  margin: var(--s5) 0 0;
+}
+
+.profile__stats div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+
+.profile__stats dt {
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+
+.profile__stats dd {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.profile__posts {
+  display: grid;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s7) var(--s5);
+}
+
+.empty__icon {
+  width: 3rem;
+  height: 3rem;
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+}
+
+.empty {
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+/* ==========================================================================
+   Edit profile card
+   ========================================================================== */
+.edit {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: var(--s6);
+}
+
+.edit .field__input {
+  background: color-mix(in srgb, var(--paper) 70%, transparent);
+  border-color: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.edit .field__input:focus-visible {
+  background: var(--paper);
+  border-color: var(--turquoise);
+}
+
+/* ==========================================================================
+   Phones: Instagram-style profile, floating tab bar, glass auth card
+   ========================================================================== */
+@media (max-width: 600px) {
+  .topbar {
+    padding-inline: var(--s4);
+  }
+
+  /* The tab bar takes you to your profile, so the top bar keeps only Log out */
+  .topbar__me {
+    display: none;
+  }
+
+  .app-main {
+    padding: var(--s4) var(--s3) calc(6.5rem + env(safe-area-inset-bottom));
+  }
+
+  .tabbar {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--s3) + env(safe-area-inset-bottom));
+    z-index: 15;
+    display: flex;
+    gap: var(--s1);
+    width: min(17rem, calc(100% - 2rem));
+    padding: 6px;
+    border-radius: var(--radius-pill);
+    transform: translateX(-50%);
+  }
+
+  .tabbar__item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 7px var(--s3) 6px;
+    border-radius: var(--radius-pill);
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color 150ms, color 150ms;
+  }
+
+  .tabbar__item:hover {
+    color: var(--ink);
+  }
+
+  .tabbar__item[aria-current="page"] {
+    color: var(--lapis);
+    background: color-mix(in srgb, var(--lapis) 12%, transparent);
+  }
+
+  .tabbar__icon,
+  .tabbar__avatar {
+    width: 24px;
+    height: 24px;
+  }
+
+  .tabbar__avatar {
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--mist);
+  }
+
+  .tabbar__item[aria-current="page"] .tabbar__avatar {
+    box-shadow: 0 0 0 2px var(--lapis);
+  }
+
+  /* Profile, phone layout: avatar beside the numbers, then name, bio, button */
+  .profile__card {
+    grid-template-columns: auto 1fr;
+    grid-template-areas:
+      "avatar stats"
+      "name name"
+      "bio bio"
+      "edit edit";
+    column-gap: var(--s5);
+    padding: var(--s5) var(--s4);
+    border-radius: 24px;
+  }
+
+  .profile__avatar {
+    width: 5.5rem;
+    height: 5.5rem;
+    box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--turquoise);
+  }
+
+  .profile__stats {
+    align-self: center;
+    justify-content: space-around;
+    gap: var(--s3);
+    margin: 0;
+  }
+
+  .profile__stats div {
+    align-items: center;
+  }
+
+  .profile__stats dt {
+    font-size: 0.75rem;
+  }
+
+  .profile__name {
+    margin-top: var(--s4);
+    font-size: var(--text-lg);
+  }
+
+  .profile__bio {
+    margin-top: var(--s2);
+    font-size: var(--text-sm);
+  }
+
+  .profile__edit {
+    justify-self: stretch;
+    margin-top: var(--s4);
+  }
+
+  .profile__posts {
+    padding: var(--s6) var(--s4);
+    border-radius: 24px;
+  }
+
+  .welcome,
+  .edit {
+    padding: var(--s5) var(--s4);
+    border-radius: 24px;
+  }
+
+  .form__actions {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .form__actions .button--auto {
+    width: 100%;
+  }
+}
+
+/* Auth pages on phones: the form sits on a glass card over the soft rings */
+.auth__backdrop {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .auth__panel {
+    position: relative;
+    isolation: isolate;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  .auth__backdrop {
+    display: block;
+    position: absolute;
+  }
+
+  .auth__body {
+    margin-top: var(--s5);
+    padding: var(--s5) var(--s4);
+    background: var(--glass-fill);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-edge);
+    border-radius: 24px;
+    box-shadow: var(--glass-shadow);
+  }
+
+  .auth__body .field__input {
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    border-color: color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+
+  .auth__body .field__input:focus-visible {
+    background: var(--paper);
+    border-color: var(--turquoise);
   }
 }

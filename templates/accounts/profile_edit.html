@@ -1,11 +1,9 @@
-{% extends "base.html" %}
+{% extends "app_base.html" %}
 
 {% block title %}Edit profile{% endblock %}
 
-{% block content %}
-{% include "partials/topbar.html" %}
-
-<div class="edit">
+{% block app %}
+<div class="edit glass">
   <header class="edit__header">
     <img class="edit__avatar" src="{{ profile.avatar_url }}" alt="" width="64" height="64">
     <div>
