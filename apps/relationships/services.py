@@ -58,5 +58,9 @@ def unfollow_user(*, follower, target):
 
 
 
+def cancel_follow_request(*, requester, target):
+    deleted, _ = FollowRequest.objects.filter(requester=requester, target=target).delete()
+    if not deleted:
+        return
 
-
+    logger.info("Follow request cancelled: requester_id=%s target_id=%s", requester.pk, target.pk)
