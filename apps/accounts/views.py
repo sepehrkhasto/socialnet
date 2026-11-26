@@ -19,9 +19,9 @@ from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import DetailView, UpdateView
 
-from .forms import LoginForm, ProfileForm, SignupForm
+from .forms import AvatarForm, LoginForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
-from .services import register_user, update_profile
+from .services import register_user, set_avatar, update_profile
 
 
 class SignUpView(View):
@@ -108,3 +108,24 @@ class EditProfileView(LoginRequiredMixin, UpdateView):
         update_profile(profile=self.object, bio=data["bio"])
         messages.success(self.request, self.success_message)
         return redirect(self.get_success_url())
+
+
+class AvatarUploadView(LoginRequiredMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request):
+        form = AvatarForm(request.POST, request.FILES)
+        if not form.is_valid():
+            messages.error(
+                request, "Couldn't update your photo. Try a JPEG, PNG or WebP under 2 MB."
+            )
+            return redirect("accounts:profile_edit")
+
+        try:
+            set_avatar(profile=request.user.profile, image_file=form.cleaned_data["avatar"])
+        except ValidationError:
+            messages.error(request, "Couldn't update your photo. Try a different image.")
+        else:
+            messages.success(request, "Profile photo updated.")
+
+        return redirect("accounts:profile_edit")
