@@ -85,3 +85,26 @@ def decline_follow_request(*, owner, requester):
     logger.info("Follow request declined: requester_id=%s owner_id=%s", requester.pk, owner.pk)
 
 
+@transaction.atomic
+def block_user(*, blocker, blocked):
+    if blocker == blocked:
+        raise ValidationError("You can't block yourself.", code="block_self")
+
+    _, created = Block.objects.get_or_create(blocker=blocker, blocked=blocked)
+    if not created:
+        return
+
+    unfollow_user(follower=blocker, target=blocked)
+    unfollow_user(follower=blocked, target=blocker)
+    cancel_follow_request(requester=blocker, target=blocked)
+    cancel_follow_request(requester=blocked, target=blocker)
+
+    logger.info("Block created: blocker_id=%s blocked_id=%s", blocker.pk, blocked.pk)
+
+
+def unblock_user(*, blocker, blocked):
+    deleted, _ = Block.objects.filter(blocker=blocker, blocked=blocked).delete()
+    if not deleted:
+        return
+
+    logger.info("Block removed: blocker_id=%s blocked_id=%s", blocker.pk, blocked.pk)
