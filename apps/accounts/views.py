@@ -21,6 +21,8 @@ from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import DetailView, TemplateView, UpdateView
 
+from apps.core.ratelimit import get_client_ip, is_rate_limited
+
 from .forms import AvatarForm, LoginForm, PrivacyForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
 from .services import register_user, set_avatar, set_privacy, update_profile
@@ -42,6 +44,13 @@ class SignUpView(View):
 
     @method_decorator(sensitive_post_parameters("email", "password1", "password2"))
     def post(self, request):
+        ip = get_client_ip(request)
+
+        if is_rate_limited(key=f"signup:{ip}", limit=5, window=60 * 60):
+            form = SignupForm(request.POST)
+            form.add_error(None, "Too many sign-ups from your network. Try again in an hour.")
+            return render(request, self.template_name, {"form": form}, status=429)
+
         form = SignupForm(request.POST)
         if form.is_valid():
             data = form.cleaned_data
@@ -75,6 +84,18 @@ class ResetPasswordView(PasswordResetView):
     email_template_name = "accounts/emails/password_reset.txt"
     subject_template_name = "accounts/emails/password_reset_subject.txt"
     success_url = reverse_lazy("accounts:password_reset_done")
+
+    def form_valid(self, form):
+        ip = get_client_ip(self.request)
+        email = form.cleaned_data["email"].strip().lower()
+
+        too_many_from_ip = is_rate_limited(key=f"reset-ip:{ip}", limit=5, window=60 * 60)
+        too_many_for_email = is_rate_limited(key=f"reset-email:{email}", limit=3, window=60 * 60)
+
+        if too_many_from_ip or too_many_for_email:
+            return redirect(self.success_url)
+
+        return super().form_valid(form)
 
 
 class ResetPasswordDoneView(PasswordResetDoneView):
