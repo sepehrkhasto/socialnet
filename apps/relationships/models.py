@@ -19,6 +19,9 @@ class Follow(TimeStampedModel):
             models.CheckConstraint(condition=~Q(follower=F("following")), name="follow_not_self"),
         ]
 
+    def __str__(self) -> str:
+        return f"{self.follower.username} → {self.following.username}"
+
 
 class FollowRequest(TimeStampedModel):
     requester = models.ForeignKey(
@@ -42,6 +45,9 @@ class FollowRequest(TimeStampedModel):
             ),
         ]
 
+    def __str__(self) -> str:
+        return f"{self.requester.username} requested to follow {self.target.username}"
+
 
 class Block(TimeStampedModel):
     blocker = models.ForeignKey(
@@ -56,3 +62,6 @@ class Block(TimeStampedModel):
             models.UniqueConstraint(fields=["blocker", "blocked"], name="block_unique_pair"),
             models.CheckConstraint(condition=~Q(blocker=F("blocked")), name="block_not_self"),
         ]
+
+    def __str__(self) -> str:
+        return f"{self.blocker.username} blocked {self.blocked.username}"
