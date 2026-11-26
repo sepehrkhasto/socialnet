@@ -6,6 +6,26 @@
 <div class="settings">
   <h1 class="settings__title">Settings</h1>
 
+  {# Shown by app.js; the choice lives in this browser only. #}
+  <section class="settings__card glass" aria-labelledby="appearance-title" data-appearance hidden>
+    <h2 class="settings__heading" id="appearance-title">Appearance</h2>
+    <div class="segmented" role="radiogroup" aria-labelledby="appearance-title">
+      <label class="segmented__option">
+        <input type="radio" name="theme" value="system">
+        <span>System</span>
+      </label>
+      <label class="segmented__option">
+        <input type="radio" name="theme" value="light">
+        <span>Light</span>
+      </label>
+      <label class="segmented__option">
+        <input type="radio" name="theme" value="dark">
+        <span>Dark</span>
+      </label>
+    </div>
+    <p class="setting__help setting__help--below">System follows your phone or computer. Your choice is saved in this browser.</p>
+  </section>
+
   {# Each section is its own form posting to its own view. More sections join this page later. #}
   <section class="settings__card glass" aria-labelledby="privacy-title">
     <h2 class="settings__heading" id="privacy-title">Privacy</h2>
