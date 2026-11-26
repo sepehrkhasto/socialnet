@@ -64,3 +64,21 @@ def cancel_follow_request(*, requester, target):
         return
 
     logger.info("Follow request cancelled: requester_id=%s target_id=%s", requester.pk, target.pk)
+
+
+@transaction.atomic
+def approve_follow_request(*, owner, requester):
+    deleted, _ = FollowRequest.objects.filter(requester=requester, target=owner).delete()
+    if not deleted:
+        return
+
+    _, created = Follow.objects.get_or_create(follower=requester, following=owner)
+    if created:
+        Profile.objects.filter(user=requester).update(following_count=F("following_count") + 1)
+        Profile.objects.filter(user=owner).update(followers_count=F("followers_count") + 1)
+        logger.info("Follow request approved: requester_id=%s owner_id=%s", requester.pk, owner.pk)1)
+
+
+
+def decline_follow_request:
+    pass
