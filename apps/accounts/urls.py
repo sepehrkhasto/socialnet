@@ -22,4 +22,5 @@ urlpatterns = [
     path("settings/", views.SettingsView.as_view(), name="settings"),
     path("settings/privacy/", views.PrivacyView.as_view(), name="settings_privacy"),
     path("settings/password/", views.ChangePasswordView.as_view(), name="password_change"),
+    path("settings/delete/", views.DeleteAccountView.as_view(), name="delete_account"),
 ]

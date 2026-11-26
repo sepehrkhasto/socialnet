@@ -65,6 +65,39 @@
     </svg>
   </section>
 
+  {% comment %}
+    The one scroll moment on the page: a ring draws itself, your people join it,
+    and a second ring links in to become the halqe mark. Without scroll-driven
+    animation support (or with reduced motion) it shows the finished picture.
+  {% endcomment %}
+  <section class="story" aria-labelledby="story-title">
+    <h2 class="visually-hidden" id="story-title">How a circle forms</h2>
+    <div class="story__stage">
+      <svg class="story__art" viewBox="0 0 600 420" fill="none" aria-hidden="true">
+        <defs>
+          <clipPath id="story-link">
+            <circle cx="300" cy="83" r="44"/>
+          </clipPath>
+        </defs>
+        <circle class="story__ring story__ring--first" cx="240" cy="210" r="140" stroke-width="30" pathLength="1"/>
+        <circle class="story__ring story__ring--second" cx="360" cy="210" r="140" stroke-width="30"/>
+        <circle class="story__ring story__ring--first story__ring--over" cx="240" cy="210" r="140" stroke-width="30" pathLength="1" clip-path="url(#story-link)"/>
+
+        <g class="story__bead bead bead--ink"><circle cx="100" cy="210" r="27"/><text x="100" y="210">S</text></g>
+        <g class="story__bead bead bead--saffron"><circle cx="141" cy="111" r="27"/><text x="141" y="111">A</text></g>
+        <g class="story__bead bead bead--turquoise"><circle cx="240" cy="70" r="27"/><text x="240" y="70">M</text></g>
+        <g class="story__bead bead bead--lapis"><circle cx="141" cy="309" r="27"/><text x="141" y="309">R</text></g>
+        <g class="story__bead bead bead--ink"><circle cx="240" cy="350" r="27"/><text x="240" y="350">K</text></g>
+      </svg>
+
+      <div class="story__captions">
+        <p class="story__caption story__caption--1">It starts with one ring.</p>
+        <p class="story__caption story__caption--2">Add the people you'd actually call.</p>
+        <p class="story__caption story__caption--3">Link it with theirs. That's a halqe.</p>
+      </div>
+    </div>
+  </section>
+
   {# What a profile looks like: an illustration built from the real profile styles. #}
   <section class="preview" aria-labelledby="preview-title">
     <div class="preview__text">

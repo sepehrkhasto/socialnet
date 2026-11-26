@@ -35,5 +35,18 @@
       </svg>
     </a>
   </section>
+
+  <section class="settings__card glass" aria-labelledby="account-title">
+    <h2 class="settings__heading" id="account-title">Account</h2>
+    <a class="setting-link setting-link--danger" href="{% url 'accounts:delete_account' %}">
+      <span class="setting-link__text">
+        <span class="setting__label">Delete account</span>
+        <span class="setting__help">Your profile disappears now and is deleted for good after 30 days.</span>
+      </span>
+      <svg class="setting-link__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </section>
 </div>
 {% endblock %}

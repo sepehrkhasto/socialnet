@@ -79,6 +79,23 @@ class AvatarForm(forms.Form):
     avatar = forms.ImageField(validators=[avatar_extension_validator, validator_avatar_size])
 
 
+class DeleteAccountForm(forms.Form):
+    password = forms.CharField(widget=forms.PasswordInput, strip=False)
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise ValidationError(
+                "That password isn't right.",
+                code="password_incorrect",
+            )
+        return password
+
+
 class PrivacyForm(forms.ModelForm):
     class Meta:
         model = Profile

@@ -1,0 +1,41 @@
+{% extends "app_base.html" %}
+
+{% block title %}Delete account{% endblock %}
+
+{% block app %}
+<div class="settings">
+  <a class="back-link" href="{% url 'accounts:settings' %}">Settings</a>
+
+  <section class="settings__card glass">
+    <h1 class="settings__page-title">Delete your account</h1>
+    <p class="settings__lead">Here's what happens next:</p>
+
+    <ul class="consequences" role="list">
+      <li>Your profile disappears from halqe right away, and you'll be logged out.</li>
+      <li>For 30 days you can change your mind: just log in again and everything comes back.</li>
+      <li>After 30 days your account, photo and posts are deleted for good. This can't be undone.</li>
+    </ul>
+
+    <form class="form" method="post" novalidate data-submit-guard>
+      {% csrf_token %}
+
+      <div class="field">
+        <label class="field__label" for="id_password">Enter your password to confirm</label>
+        <div class="field__control">
+          <input class="field__input" type="password" name="password" id="id_password"
+                 autocomplete="current-password" required autofocus
+                 aria-describedby="password-error"
+                 {% if form.password.errors %}aria-invalid="true"{% endif %}>
+          <button class="field__reveal" type="button" data-reveal="id_password" aria-pressed="false">Show</button>
+        </div>
+        <p class="field__error" id="password-error">{% for error in form.password.errors %}{{ error }} {% endfor %}</p>
+      </div>
+
+      <div class="form__actions">
+        <button class="button button--danger button--auto" type="submit" data-busy-label="Deleting…">Delete my account</button>
+        <a class="form__cancel" href="{% url 'accounts:settings' %}">Keep my account</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}

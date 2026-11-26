@@ -2117,3 +2117,41 @@ a:hover {
   height: 1px;
   overflow: hidden;
 }
+
+/* Destructive actions: red, and only where they belong */
+.button--danger {
+  background: var(--danger);
+}
+
+.button--danger:hover {
+  background: color-mix(in srgb, var(--danger) 85%, var(--ink));
+}
+
+.setting-link--danger .setting__label {
+  color: var(--danger);
+}
+
+.consequences {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.consequences li {
+  position: relative;
+  padding-left: var(--s5);
+  color: var(--ink);
+}
+
+.consequences li::before {
+  content: "";
+  position: absolute;
+  top: 0.55em;
+  left: 0;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--danger);
+  border-radius: 50%;
+}

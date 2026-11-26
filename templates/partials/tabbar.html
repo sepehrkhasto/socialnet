@@ -7,7 +7,7 @@
     </svg>
     <span>Home</span>
   </a>
-  <a class="tabbar__item" href="{% url 'profile' username=user.username %}"{% if view == "profile" and own == user.username or view == "accounts:profile_edit" or view == "accounts:settings" or view == "accounts:password_change" %} aria-current="page"{% endif %}>
+  <a class="tabbar__item" href="{% url 'profile' username=user.username %}"{% if view == "profile" and own == user.username or view == "accounts:profile_edit" or view == "accounts:settings" or view == "accounts:password_change" or view == "accounts:delete_account" %} aria-current="page"{% endif %}>
     <img class="tabbar__avatar" src="{{ user.profile.avatar_url }}" alt="" width="24" height="24">
     <span>Profile</span>
   </a>

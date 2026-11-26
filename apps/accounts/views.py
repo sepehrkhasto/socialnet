@@ -2,6 +2,7 @@ from typing import Any
 
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.auth import logout
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import (
     LoginView,
@@ -23,9 +24,15 @@ from django.views.generic import DetailView, TemplateView, UpdateView
 
 from apps.core.ratelimit import get_client_ip, is_rate_limited
 
-from .forms import AvatarForm, LoginForm, PrivacyForm, ProfileForm, SignupForm
+from .forms import AvatarForm, DeleteAccountForm, LoginForm, PrivacyForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
-from .services import register_user, set_avatar, set_privacy, update_profile
+from .services import (
+    register_user,
+    request_account_deletion,
+    set_avatar,
+    set_privacy,
+    update_profile,
+)
 
 
 class SignUpView(View):
@@ -160,6 +167,28 @@ class PrivacyView(LoginRequiredMixin, View):
             messages.success(request, "Your account is now public. Anyone can see your posts.")
 
         return redirect("accounts:settings")
+
+
+class DeleteAccountView(LoginRequiredMixin, View):
+    template_name = "accounts/delete_account.html"
+
+    def get(self, request):
+        form = DeleteAccountForm(user=request.user)
+        return render(request, self.template_name, {"form": form})
+
+    @method_decorator(sensitive_post_parameters("password"))
+    def post(self, request):
+        form = DeleteAccountForm(request.POST, user=request.user)
+        if not form.is_valid():
+            return render(request, self.template_name, {"form": form})
+
+        request_account_deletion(user=request.user)
+        logout(request)
+        messages.success(
+            request,
+            "Your account will be deleted in 30 days. Log in before then to keep it.",
+        )
+        return redirect("core:home")
 
 
 class AvatarUploadView(LoginRequiredMixin, View):

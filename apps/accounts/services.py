@@ -5,6 +5,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 from PIL import Image, ImageOps, UnidentifiedImageError
 
 from .models import User
@@ -39,6 +40,20 @@ def set_privacy(*, profile, is_private):
     profile.save(update_fields=["is_private", "updated_at"])
     logger.info("Privacy changed: profile_id=%s is_private=%s", profile.pk, is_private)
     return profile
+
+
+def request_account_deletion(*, user):
+    user.deletion_requested_at = timezone.now()
+    user.save(update_fields=["deletion_requested_at", "updated_at"])
+    logger.info("Account deletion requested: user_id=%s", user.id)
+    return user
+
+
+def cancel_account_deletion(*, user):
+    user.deletion_requested_at = None
+    user.save(update_fields=["deletion_requested_at", "updated_at"])
+    logger.info("Account deletion cancelled: user_id=%s", user.id)
+    return user
 
 
 @transaction.atomic
