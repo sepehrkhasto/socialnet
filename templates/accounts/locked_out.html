@@ -1,0 +1,17 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Too many attempts{% endblock %}
+
+{% block auth_body %}
+  <h1 class="auth__title">Too many attempts</h1>
+  <p class="auth__lead">
+    For your safety, logging in to this account is paused for
+    {% if cooloff_timedelta %}{% widthratio cooloff_timedelta.total_seconds 60 1 %} minutes{% else %}a while{% endif %}.
+    Try again after that.
+  </p>
+
+  <p class="auth__note">Forgot your password? You can reset it while you wait.</p>
+
+  <a class="button button--link" href="{% url 'accounts:password_reset' %}">Reset password</a>
+  <p class="auth__switch"><a href="{% url 'core:home' %}">Back to halqe</a></p>
+{% endblock %}
