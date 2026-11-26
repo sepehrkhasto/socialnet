@@ -3,23 +3,11 @@
 {% block title %}Home{% endblock %}
 
 {% block content %}
-<header class="topbar">
-  <a class="wordmark" href="{% url 'core:home' %}">
-    <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
-      <circle cx="28" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
-    </svg>
-    halqe
-  </a>
-
-  <form method="post" action="{% url 'accounts:logout' %}">
-    {% csrf_token %}
-    <button class="button button--quiet" type="submit">Log out</button>
-  </form>
-</header>
+{% include "partials/topbar.html" %}
 
 <section class="placeholder">
   <h1 class="placeholder__title">Hi, @{{ user.username }}</h1>
   <p class="placeholder__text">You're logged in. Your feed will live here once posts are ready.</p>
+  <p class="placeholder__text"><a href="{% url 'profile' username=user.username %}">View your profile</a></p>
 </section>
 {% endblock %}

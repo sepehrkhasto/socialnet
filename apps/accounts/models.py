@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractBaseUser, PermissionsMixin
 from django.db import models
 from django.db.models.functions import Lower
+from django.templatetags.static import static
 
 from apps.core.models import TimeStampedModel
 from apps.core.utils import avatar_upload_to
@@ -70,3 +71,11 @@ class Profile(TimeStampedModel):
 
     def __str__(self):
         return self.user.username
+
+    @property
+    def avatar_url(self):
+
+        if self.avatar:
+            return self.avatar.url
+
+        return static("img/default-avatar.svg")

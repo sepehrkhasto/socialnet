@@ -15,8 +15,10 @@ from django.urls import reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
+from django.views.generic import DetailView
 
 from .forms import LoginForm, SignupForm
+from .selectors import get_profile_by_username
 from .services import register_user
 
 
@@ -76,3 +78,13 @@ class ResetPasswordConfirmView(PasswordResetConfirmView):
 
 class ResetPasswordCompleteView(PasswordResetCompleteView):
     template_name = "accounts/password_reset_complete.html"
+
+
+class ProfileView(DetailView):
+    template_name = "accounts/profile.html"
+    context_object_name = "profile"
+
+    def get_object(self, queryset=None):
+        profile = get_profile_by_username(username=self.kwargs["username"])
+
+        return profile

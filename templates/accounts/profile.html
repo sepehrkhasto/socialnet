@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}@{{ profile.user.username }}{% endblock %}
+
+{% block content %}
+{% include "partials/topbar.html" %}
+
+<div class="profile">
+  <header class="profile__header">
+    <img class="profile__avatar" src="{{ profile.avatar_url }}" alt="" width="128" height="128">
+
+    <div class="profile__identity">
+      <h1 class="profile__name">
+        @{{ profile.user.username }}
+        {% if profile.is_private %}<span class="profile__badge">Private</span>{% endif %}
+      </h1>
+
+      {% if profile.bio %}
+      <p class="profile__bio">{{ profile.bio }}</p>
+      {% elif user == profile.user %}
+      <p class="profile__bio profile__bio--empty">You haven't written a bio yet.</p>
+      {% endif %}
+
+      <dl class="profile__stats">
+        <div><dt>Posts</dt><dd>{{ profile.posts_count }}</dd></div>
+        <div><dt>Followers</dt><dd>{{ profile.followers_count }}</dd></div>
+        <div><dt>Following</dt><dd>{{ profile.following_count }}</dd></div>
+      </dl>
+    </div>
+  </header>
+
+  <section class="profile__posts" aria-label="Posts">
+    <p class="empty">No posts yet.</p>
+  </section>
+</div>
+{% endblock %}
