@@ -61,6 +61,33 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Appearance: "system" (default), "light" or "dark", remembered in this browser
+  document.querySelectorAll("[data-appearance]").forEach((section) => {
+    const KEY = "halqe-theme";
+    let saved = "system";
+    try {
+      saved = localStorage.getItem(KEY) || "system";
+    } catch (error) {
+      return; // storage blocked: keep following the system, and keep the control hidden
+    }
+    section.hidden = false;
+    const current = section.querySelector(`input[value="${saved}"]`);
+    if (current) current.checked = true;
+
+    section.addEventListener("change", (event) => {
+      const choice = event.target.value;
+      const root = document.documentElement;
+      if (choice === "light" || choice === "dark") root.dataset.theme = choice;
+      else delete root.dataset.theme;
+      try {
+        if (choice === "system") localStorage.removeItem(KEY);
+        else localStorage.setItem(KEY, choice);
+      } catch (error) {
+        /* the theme still applies for this page */
+      }
+    });
+  });
+
   // After a failed submit, put the cursor on the first field that needs fixing
   const firstInvalid = document.querySelector('[aria-invalid="true"]');
   if (firstInvalid) firstInvalid.focus();

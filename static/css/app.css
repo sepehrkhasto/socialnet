@@ -1,8 +1,51 @@
 /* ==========================================================================
+   Font: Schibsted Grotesk, served from our own server (no third-party request).
+   One variable file per script covers every weight from 400 to 900.
+   Licence: SIL Open Font License, see static/fonts/OFL.txt
+   ========================================================================== */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/schibsted-grotesk-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/schibsted-grotesk-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/schibsted-grotesk-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: italic;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("../fonts/schibsted-grotesk-latin-ext-wght-italic.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+/* ==========================================================================
    halqe — design tokens
    Change the brand here; nothing below should hard-code a colour or size.
    ========================================================================== */
 :root {
+  color-scheme: light;
+
   /* Colour */
   --lapis: #2a3bb7;        /* brand, primary actions */
   --lapis-deep: #1f2c8f;   /* pressed / hover on lapis */
@@ -15,6 +58,17 @@
   --paper: #ffffff;        /* page surface */
   --danger: #c8323f;       /* errors */
   --danger-wash: #fdeef0;
+
+  /* Colours that must NOT flip in dark mode */
+  --on-brand: #ffffff;     /* text and knobs on lapis, danger, turquoise fills */
+  --night: #1c1b33;        /* text on saffron and turquoise, toast surface */
+
+  /* Roles that do flip */
+  --lapis-ink: var(--lapis);   /* brand colour used as TEXT (links, big type) */
+  --danger-fill: var(--danger);/* danger as a FILL (red buttons) */
+  --backdrop-a: 0.5;           /* strength of the soft rings behind the app */
+  --backdrop-b: 0.32;
+  --backdrop-c: 0.45;
 
   /* Type */
   --font: "Schibsted Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -50,6 +104,64 @@
 }
 
 /* ==========================================================================
+   Dark theme. Follows the device by default; Settings → Appearance can pin
+   light or dark (stored in this browser as data-theme on <html>).
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --lapis: #4a5cf0;
+    --lapis-deep: #3a4bd8;
+    --lapis-ink: #a3adff;
+    --turquoise: #4fd0c0;
+    --saffron: #f5bf55;
+    --ink: #ecedf8;
+    --ink-soft: #a6a8c6;
+    --line: #2d2d52;
+    --mist: #1a1a36;
+    --paper: #101026;
+    --danger: #ff7d88;
+    --danger-fill: #d0394a;
+    --danger-wash: #2c1420;
+    --glass-fill: color-mix(in srgb, var(--paper) 58%, transparent);
+    --glass-fill-solid: color-mix(in srgb, var(--paper) 94%, transparent);
+    --glass-edge: color-mix(in srgb, #ffffff 10%, transparent);
+    --glass-shadow:
+      inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent),
+      0 16px 48px -18px rgb(0 0 0 / 0.65);
+    --backdrop-a: 0.32;
+    --backdrop-b: 0.5;
+    --backdrop-c: 0.3;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --lapis: #4a5cf0;
+  --lapis-deep: #3a4bd8;
+  --lapis-ink: #a3adff;
+  --turquoise: #4fd0c0;
+  --saffron: #f5bf55;
+  --ink: #ecedf8;
+  --ink-soft: #a6a8c6;
+  --line: #2d2d52;
+  --mist: #1a1a36;
+  --paper: #101026;
+  --danger: #ff7d88;
+  --danger-fill: #d0394a;
+  --danger-wash: #2c1420;
+  --glass-fill: color-mix(in srgb, var(--paper) 58%, transparent);
+  --glass-fill-solid: color-mix(in srgb, var(--paper) 94%, transparent);
+  --glass-edge: color-mix(in srgb, #ffffff 10%, transparent);
+  --glass-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff 9%, transparent),
+    0 16px 48px -18px rgb(0 0 0 / 0.65);
+  --backdrop-a: 0.32;
+  --backdrop-b: 0.5;
+  --backdrop-c: 0.3;
+}
+
+/* ==========================================================================
    Base
    ========================================================================== */
 *,
@@ -79,12 +191,12 @@ p {
 }
 
 a {
-  color: var(--lapis);
+  color: var(--lapis-ink);
   text-underline-offset: 0.18em;
 }
 
 a:hover {
-  color: var(--lapis-deep);
+  color: color-mix(in srgb, var(--lapis-ink) 80%, var(--ink));
 }
 
 :focus-visible {
@@ -119,11 +231,11 @@ a:hover {
   font-weight: 800;
   letter-spacing: -0.03em;
   text-decoration: none;
-  color: var(--lapis);
+  color: var(--lapis-ink);
 }
 
 .wordmark:hover {
-  color: var(--lapis);
+  color: var(--lapis-ink);
 }
 
 .wordmark__mark {
@@ -133,7 +245,7 @@ a:hover {
 
 .wordmark--light,
 .wordmark--light:hover {
-  color: var(--paper);
+  color: var(--on-brand);
 }
 
 .wordmark__mark circle:first-child {
@@ -157,7 +269,7 @@ a:hover {
   gap: var(--s7);
   padding: var(--s6);
   background: var(--lapis);
-  color: var(--paper);
+  color: var(--on-brand);
 }
 
 .auth__tagline {
@@ -224,7 +336,7 @@ a:hover {
 }
 
 .rings__ring--b {
-  stroke: var(--paper);
+  stroke: var(--on-brand);
 }
 
 .rings__ring--c {
@@ -352,7 +464,7 @@ a:hover {
   font: inherit;
   font-size: var(--text-sm);
   font-weight: 500;
-  color: var(--lapis);
+  color: var(--lapis-ink);
   background: transparent;
   border: 0;
   border-radius: var(--radius-pill);
@@ -374,7 +486,7 @@ a:hover {
   padding: var(--s3) var(--s5);
   font: inherit;
   font-weight: 700;
-  color: var(--paper);
+  color: var(--on-brand);
   background: var(--lapis);
   border: 0;
   border-radius: var(--radius-pill);
@@ -416,11 +528,11 @@ a:hover {
 .toast {
   padding: var(--s3) var(--s4);
   border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  background: color-mix(in srgb, var(--night) 86%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--glass-shadow);
-  color: var(--paper);
+  color: var(--on-brand);
   font-size: var(--text-sm);
   font-weight: 500;
 }
@@ -483,7 +595,7 @@ a:hover {
 }
 
 .button--link:hover {
-  color: var(--paper);
+  color: var(--on-brand);
 }
 
 /* ==========================================================================
@@ -542,7 +654,7 @@ a:hover {
   justify-content: center;
   padding: var(--s3) var(--s6);
   font-weight: 700;
-  color: var(--paper);
+  color: var(--on-brand);
   text-decoration: none;
   background: var(--lapis);
   border-radius: var(--radius-pill);
@@ -550,7 +662,7 @@ a:hover {
 }
 
 .cta:hover {
-  color: var(--paper);
+  color: var(--on-brand);
   background: var(--lapis-deep);
 }
 
@@ -563,13 +675,13 @@ a:hover {
 }
 
 .cta--light {
-  color: var(--lapis);
-  background: var(--paper);
+  color: #2a3bb7;
+  background: var(--on-brand);
 }
 
 .cta--light:hover {
-  color: var(--lapis-deep);
-  background: var(--mist);
+  color: #1f2c8f;
+  background: #e9ebf7;
 }
 
 /* ---- Hero ---------------------------------------------------------------- */
@@ -589,7 +701,7 @@ a:hover {
   font-weight: 800;
   line-height: 0.88;
   letter-spacing: -0.065em;
-  color: var(--lapis);
+  color: var(--lapis-ink);
 }
 
 .hero__pos {
@@ -668,15 +780,15 @@ a:hover {
   font-weight: 700;
   text-anchor: middle;
   dominant-baseline: central;
-  fill: var(--paper);
+  fill: var(--on-brand);
 }
 
-.bead--ink circle { fill: var(--ink); }
+.bead--ink circle { fill: var(--night); }
 .bead--lapis circle { fill: var(--lapis-deep); }
 .bead--saffron circle { fill: var(--saffron); }
-.bead--saffron text { fill: var(--ink); }
+.bead--saffron text { fill: var(--night); }
 .bead--turquoise circle { fill: var(--turquoise); }
-.bead--turquoise text { fill: var(--ink); }
+.bead--turquoise text { fill: var(--night); }
 
 @media (prefers-reduced-motion: no-preference) {
   .bead {
@@ -730,7 +842,7 @@ a:hover {
   font-size: var(--text-lg);
   font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--ink);
+  color: var(--night);
 }
 
 .mock__name {
@@ -890,7 +1002,7 @@ a:hover {
   background: var(--paper);
   font-size: var(--text-lg);
   font-weight: 800;
-  color: var(--lapis);
+  color: var(--lapis-ink);
 }
 
 .step:not(:last-child)::after {
@@ -923,7 +1035,7 @@ a:hover {
   position: relative;
   overflow: hidden;
   background: var(--lapis);
-  color: var(--paper);
+  color: var(--on-brand);
 }
 
 .closing__inner {
@@ -946,7 +1058,7 @@ a:hover {
 .closing__text {
   margin-top: var(--s4);
   font-size: var(--text-lg);
-  color: color-mix(in srgb, var(--paper) 82%, var(--lapis));
+  color: color-mix(in srgb, var(--on-brand) 82%, var(--lapis));
 }
 
 .closing .cta {
@@ -994,7 +1106,7 @@ a:hover {
 }
 
 .landing__footer-nav a:hover {
-  color: var(--lapis);
+  color: var(--lapis-ink);
   text-decoration: underline;
 }
 
@@ -1159,7 +1271,7 @@ a:hover {
   background: color-mix(in srgb, var(--paper) 68%, transparent);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 /* Browsers without blur, and people who ask for less transparency, get solid surfaces */
@@ -1208,7 +1320,7 @@ a:hover {
   width: 44rem;
   border-width: 5rem;
   border-color: var(--turquoise);
-  opacity: 0.5;
+  opacity: var(--backdrop-a);
 }
 
 .app-backdrop__ring--b {
@@ -1217,7 +1329,7 @@ a:hover {
   width: 42rem;
   border-width: 4.5rem;
   border-color: var(--lapis);
-  opacity: 0.32;
+  opacity: var(--backdrop-b);
 }
 
 .app-backdrop__ring--c {
@@ -1226,7 +1338,7 @@ a:hover {
   width: 15rem;
   border-width: 2.5rem;
   border-color: var(--saffron);
-  opacity: 0.45;
+  opacity: var(--backdrop-c);
 }
 
 /* ==========================================================================
@@ -1258,7 +1370,7 @@ a:hover {
 }
 
 .topbar__link:hover {
-  color: var(--lapis);
+  color: var(--lapis-ink);
 }
 
 .topbar__me {
@@ -1309,7 +1421,7 @@ a:hover {
 }
 
 .button--compact:hover {
-  color: var(--paper);
+  color: var(--on-brand);
 }
 
 .app-main {
@@ -1533,7 +1645,7 @@ a:hover {
   }
 
   .tabbar__item[aria-current="page"] {
-    color: var(--lapis);
+    color: var(--lapis-ink);
     background: color-mix(in srgb, var(--lapis) 12%, transparent);
   }
 
@@ -1794,7 +1906,7 @@ a:hover {
   width: calc(2rem - 6px);
   height: calc(2rem - 6px);
   border-radius: 50%;
-  background: var(--paper);
+  background: var(--on-brand);
   box-shadow: 0 2px 6px color-mix(in srgb, var(--ink) 25%, transparent);
   transition: transform 200ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
@@ -1996,7 +2108,7 @@ a:hover {
 }
 
 .story__caption--3 {
-  color: var(--lapis);
+  color: var(--lapis-ink);
 }
 
 @supports (animation-timeline: view()) {
@@ -2030,7 +2142,7 @@ a:hover {
     }
 
     .story__caption--3 {
-      color: var(--lapis);
+      color: var(--lapis-ink);
     }
 
     /* Every step runs on the same clock: how far the pinned section has scrolled */
@@ -2120,11 +2232,11 @@ a:hover {
 
 /* Destructive actions: red, and only where they belong */
 .button--danger {
-  background: var(--danger);
+  background: var(--danger-fill);
 }
 
 .button--danger:hover {
-  background: color-mix(in srgb, var(--danger) 85%, var(--ink));
+  background: color-mix(in srgb, var(--danger-fill) 85%, #000);
 }
 
 .setting-link--danger .setting__label {
@@ -2154,4 +2266,96 @@ a:hover {
   height: 0.55rem;
   border: 2px solid var(--danger);
   border-radius: 50%;
+}
+
+/* ==========================================================================
+   Appearance switch (Settings): a segmented control built from real radios
+   ========================================================================== */
+.segmented {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 7%, transparent);
+}
+
+.segmented__option {
+  position: relative;
+  cursor: pointer;
+}
+
+.segmented__option input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented__option span {
+  display: block;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink-soft);
+  transition: background-color 160ms, color 160ms, box-shadow 160ms;
+}
+
+.segmented__option input:checked + span {
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12), 0 0 0 1px color-mix(in srgb, var(--ink) 6%, transparent);
+}
+
+.segmented__option input:focus-visible + span {
+  box-shadow: var(--focus);
+}
+
+.setting__help--below {
+  margin-top: var(--s3);
+}
+
+/* ==========================================================================
+   Finishing touches
+   ========================================================================== */
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--turquoise) 35%, transparent);
+}
+
+.profile__stats dd,
+.mock__stats dd,
+.field__count {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Moving between pages: a quick cross-fade while the bars stay where they are */
+@view-transition {
+  navigation: auto;
+}
+
+.topbar,
+.landing__header {
+  view-transition-name: topbar;
+}
+
+.tabbar {
+  view-transition-name: tabbar;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
 }
