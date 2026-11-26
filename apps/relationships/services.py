@@ -1,0 +1,41 @@
+import logging
+
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.db.models import F, Q
+
+from apps.accounts.models import Profile
+
+from .models import Block, Follow, FollowRequest
+
+logger = logging.getLogger(__name__)
+
+
+@transaction.atomic
+def follow_user(*, follower, target):
+    if follower == target:
+        raise ValidationError("You can't follow yourself.", code="follow_self")
+
+    if not target.is_active or target.deletion_requested_at is not None:
+        raise ValidationError("You can't follow this account.", code="follow_blocked")
+
+    blocked = Block.objects.filter(
+        Q(blocker=follower, blocked=target) | Q(blocker=target, blocked=follower)
+    ).exists()
+    if blocked:
+        raise ValidationError("You can't follow this account.", code="follow_blocked")
+
+    if Follow.objects.filter(follower=follower, following=target).exists():
+        return "following"
+
+    if target.profile.is_private:
+        FollowRequest.objects.get_or_create(requester=follower, target=target)
+        return "requested"
+
+    _, created = Follow.objects.get_or_create(follower=follower, following=target)
+    if created:
+        Profile.objects.filter(user=follower).update(following_count=F("following_count") + 1)
+        Profile.objects.filter(user=target).update(followers_count=F("followers_count") + 1)
+        logger.info("Follow created: follower_id=%s target_id=%s", follower.pk, target.pk)
+
+    return "following"
