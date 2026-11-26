@@ -1671,3 +1671,61 @@ a:hover {
     border-color: var(--turquoise);
   }
 }
+
+/* ==========================================================================
+   Edit profile: header with the photo picker
+   ========================================================================== */
+.edit__header {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.avatar-form {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+/* The real file input stays in the page for keyboards and screen readers;
+   the label is what people see and click. */
+.avatar-form__input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+.avatar-form__input:focus-visible + .avatar-form__pick {
+  box-shadow: var(--focus);
+}
+
+.avatar-form__pick {
+  cursor: pointer;
+}
+
+.avatar-form__pick[aria-busy="true"] {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+@media (max-width: 600px) {
+  .edit__header {
+    grid-template-columns: auto 1fr;
+  }
+
+  .avatar-form {
+    grid-column: 1 / -1;
+  }
+
+  .avatar-form__pick {
+    flex: 1;
+  }
+}
+
+/* `hidden` must win over component display rules like .button { display: inline-flex } */
+[hidden] {
+  display: none !important;
+}
