@@ -1,9 +1,10 @@
 from django.contrib import admin
+from unfold.admin import ModelAdmin
 
 from .models import Block, Follow, FollowRequest
 
 
-class ReadOnlyRelationAdmin(admin.ModelAdmin):
+class ReadOnlyRelationAdmin(ModelAdmin):
     """Look, don't touch.
 
     Following, requesting and blocking all have side effects that live in
