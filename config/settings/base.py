@@ -147,7 +147,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # These are URL *names* (namespace:name). They resolve once the apps' urls exist.
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"
-LOGOUT_REDIRECT_URL = "accounts:login"
+LOGOUT_REDIRECT_URL = "core:home"  # logged out → the landing page
 
 
 # ---------------------------------------------------------------------------

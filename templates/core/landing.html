@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Your people, close by{% endblock %}
+
+{% block meta %}
+<meta name="description" content="halqe is a small social network for the circle of people you keep close.">
+{% endblock %}
+
+{% block content %}
+<div class="landing">
+  <header class="landing__header">
+    <a class="wordmark" href="{% url 'core:home' %}">
+      <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+        <circle cx="28" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
+      </svg>
+      halqe
+    </a>
+    <a class="topbar__link" href="{% url 'accounts:login' %}">Log in</a>
+  </header>
+
+  <section class="landing__main" aria-labelledby="landing-word">
+    {# The page is a dictionary entry: the name is the pitch. #}
+    <div class="entry">
+      <h1 class="entry__word" id="landing-word">halqe</h1>
+      <p class="entry__meta">
+        <span class="entry__fa" lang="fa" dir="rtl">حلقه</span>
+        <span class="entry__pos">noun, from Persian</span>
+      </p>
+      <ol class="entry__senses">
+        <li>A ring.</li>
+        <li>The circle of people you keep close.</li>
+      </ol>
+
+      <p class="landing__pitch">A social network for that circle. Share what you're up to with the people who actually know you.</p>
+
+      <div class="landing__actions">
+        <a class="button landing__cta" href="{% url 'accounts:signup' %}">Create account</a>
+        <p class="landing__login">Already have one? <a href="{% url 'accounts:login' %}">Log in</a></p>
+      </div>
+    </div>
+
+    <svg class="landing__art" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <defs>
+        <clipPath id="landing-ring-link">
+          <circle cx="275" cy="166" r="95"/>
+        </clipPath>
+      </defs>
+      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="44"/>
+      <circle class="rings__ring rings__ring--b" cx="380" cy="300" r="170" stroke-width="44"/>
+      <circle class="rings__ring rings__ring--a" cx="230" cy="330" r="170" stroke-width="44" clip-path="url(#landing-ring-link)"/>
+      <circle class="rings__ring rings__ring--c" cx="430" cy="120" r="40" stroke-width="20"/>
+    </svg>
+  </section>
+
+  <footer class="landing__footer">
+    <p>&copy; {% now "Y" %} halqe</p>
+  </footer>
+</div>
+{% endblock %}
