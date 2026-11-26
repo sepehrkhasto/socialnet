@@ -1,0 +1,82 @@
+{% extends "accounts/auth_base.html" %}
+
+{% block title %}Create account{% endblock %}
+
+{% block auth_body %}
+  <h1 class="auth__title">Create your account</h1>
+  <p class="auth__lead">Pick a username your friends will recognise.</p>
+
+  <form class="form" method="post" novalidate data-submit-guard>
+    {% csrf_token %}
+
+    {# The trap field is hidden, so its error is shown up here with the general ones. #}
+    {% if form.non_field_errors or form.website.errors %}
+    <div class="form__alert" role="alert">
+      {% for error in form.non_field_errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
+      {% for error in form.website.errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {# Bot trap: people never see or fill this; simple bots fill every field. #}
+    <div class="trap" aria-hidden="true">
+      <label for="id_website">Leave this field empty</label>
+      <input type="text" name="website" id="id_website" value="" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="id_username">Username</label>
+      <input class="field__input" type="text" name="username" id="id_username"
+             value="{{ form.username.value|default_if_none:'' }}"
+             autocomplete="username" autocapitalize="none" spellcheck="false"
+             maxlength="30" required
+             aria-describedby="username-help username-error"
+             {% if form.username.errors %}aria-invalid="true"{% endif %}>
+      <p class="field__help" id="username-help">3–30 characters: lowercase letters, numbers, dots or underscores. A dot can't come first, last, or next to another dot.</p>
+      <p class="field__error" id="username-error">{% for error in form.username.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="id_email">Email</label>
+      <input class="field__input" type="email" name="email" id="id_email"
+             value="{{ form.email.value|default_if_none:'' }}"
+             autocomplete="email" required
+             aria-describedby="email-help email-error"
+             {% if form.email.errors %}aria-invalid="true"{% endif %}>
+      <p class="field__help" id="email-help">Only used to reset your password. Never shown on your profile.</p>
+      <p class="field__error" id="email-error">{% for error in form.email.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="id_password1">Password</label>
+      <div class="field__control">
+        <input class="field__input" type="password" name="password1" id="id_password1"
+               autocomplete="new-password" required
+               aria-describedby="password1-help password1-error"
+               {% if form.password1.errors %}aria-invalid="true"{% endif %}>
+        <button class="field__reveal" type="button" data-reveal="id_password1" aria-pressed="false">Show</button>
+      </div>
+      <p class="field__help" id="password1-help">At least 10 characters. Avoid your name or common words.</p>
+      <p class="field__error" id="password1-error">{% for error in form.password1.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <div class="field">
+      <label class="field__label" for="id_password2">Confirm password</label>
+      <div class="field__control">
+        <input class="field__input" type="password" name="password2" id="id_password2"
+               autocomplete="new-password" required
+               aria-describedby="password2-error"
+               {% if form.password2.errors %}aria-invalid="true"{% endif %}>
+        <button class="field__reveal" type="button" data-reveal="id_password2" aria-pressed="false">Show</button>
+      </div>
+      <p class="field__error" id="password2-error">{% for error in form.password2.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <button class="button" type="submit" data-busy-label="Creating account…">Create account</button>
+  </form>
+
+  <p class="auth__switch">Already have an account? <a href="{% url 'accounts:login' %}">Log in</a></p>
+{% endblock %}

@@ -2,10 +2,14 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+from apps.accounts.views import ProfileView
+
 urlpatterns = [
     path(settings.ADMIN_URL, admin.site.urls),
+    path("accounts/", include("apps.accounts.urls")),
+    path("@<str:username>/", ProfileView.as_view(), name="profile"),
+    path("", include("apps.core.urls")),
     # Uncomment each line once that app has its own urls.py with `app_name = "..."`:
-    # path("accounts/", include("apps.accounts.urls")),
     # path("", include("apps.posts.urls")),
     # path("", include("apps.relationships.urls")),
     # path("reports/", include("apps.moderation.urls")),

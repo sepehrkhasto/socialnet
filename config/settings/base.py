@@ -6,6 +6,7 @@ Rules for this file:
 - Nothing environment-specific is written here. dev.py / prod.py override what they need.
 """
 
+from datetime import timedelta
 from pathlib import Path
 
 from decouple import Csv, config
@@ -37,7 +38,9 @@ DJANGO_APPS = [
     "django.contrib.staticfiles",
 ]
 
-THIRD_PARTY_APPS: list[str] = []
+THIRD_PARTY_APPS = [
+    "axes",  # login brute-force protection
+]
 
 LOCAL_APPS = [
     "apps.core",
@@ -62,6 +65,8 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    # Must stay last: it turns a locked-out login into the "too many attempts" page.
+    "axes.middleware.AxesMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -128,9 +133,34 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # MUST be set before the very first `migrate`. Changing it later is painful.
 AUTH_USER_MODEL = "accounts.User"
 
-# Phase 1 adds "apps.accounts.backends.EmailOrUsernameBackend" here (login with either).
+# Login is by username only; email is used for password reset, never to log in.
+# So Django's default backend is all we need.
 AUTHENTICATION_BACKENDS = [
+    # Checked first: refuses to even try the password while a login is locked out.
+    "axes.backends.AxesStandaloneBackend",
     "django.contrib.auth.backends.ModelBackend",
+]
+
+# ---------------------------------------------------------------------------
+# Login brute-force protection (django-axes). Attempts are stored in the
+# database, so this works on SQLite with no Redis.
+# ---------------------------------------------------------------------------
+AXES_FAILURE_LIMIT = 5  # wrong passwords in a row...
+AXES_COOLOFF_TIME = timedelta(minutes=15)  # ...lock that username from that IP for 15 minutes
+# Username AND IP together: one attacker can't lock a real person out of their
+# account from everywhere, and can't keep guessing from the same address.
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True  # a correct login clears the counter
+AXES_LOCKOUT_TEMPLATE = "accounts/locked_out.html"
+
+# Argon2id is the first hasher, so every new or changed password uses it.
+# The others stay listed only so older hashes still verify; Django re-hashes
+# them with Argon2id the next time that person logs in.
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
 ]
 
 AUTH_PASSWORD_VALIDATORS = [
@@ -145,8 +175,8 @@ AUTH_PASSWORD_VALIDATORS = [
 
 # These are URL *names* (namespace:name). They resolve once the apps' urls exist.
 LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "posts:feed"
-LOGOUT_REDIRECT_URL = "accounts:login"
+LOGIN_REDIRECT_URL = "core:home"
+LOGOUT_REDIRECT_URL = "core:home"  # logged out → the landing page
 
 
 # ---------------------------------------------------------------------------
@@ -185,10 +215,11 @@ SOCIAL = {
     "POST_IMAGE_MAX_BYTES": 5 * 1024 * 1024,
     "POST_MAX_IMAGES": 10,
     "AVATAR_MAX_BYTES": 2 * 1024 * 1024,
+    "AVATAR_MAX_SIDE": 512,  # px; avatars show at 128px, so 512 stays sharp on 3x screens
+    "AVATAR_MAX_PIXELS": 40_000_000,  # width × height; stops "decompression bomb" images
     "ALLOWED_IMAGE_FORMATS": ("JPEG", "PNG", "WEBP"),
     "CAPTION_MAX_LENGTH": 2200,
     "COMMENT_MAX_LENGTH": 1000,
-    "BIO_MAX_LENGTH": 150,
     "FEED_PAGE_SIZE": 20,
 }
 
@@ -216,3 +247,5 @@ LOGGING = {
         "apps": {"handlers": ["console"], "level": LOG_LEVEL, "propagate": False},
     },
 }
+
+PASSWORD_RESET_TIMEOUT = 60 * 60  # one hour, in seconds

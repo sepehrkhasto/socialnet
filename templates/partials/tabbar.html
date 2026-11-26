@@ -1,0 +1,15 @@
+{# Floating glass tab bar, shown on phones only. More tabs arrive with posts and search. #}
+{% with view=request.resolver_match.view_name own=request.resolver_match.kwargs.username %}
+<nav class="tabbar glass" aria-label="Main">
+  <a class="tabbar__item" href="{% url 'core:home' %}"{% if view == "core:home" %} aria-current="page"{% endif %}>
+    <svg class="tabbar__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M4 10.5 12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1v-8.5Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span>Home</span>
+  </a>
+  <a class="tabbar__item" href="{% url 'profile' username=user.username %}"{% if view == "profile" and own == user.username or view == "accounts:profile_edit" or view == "accounts:settings" or view == "accounts:password_change" or view == "accounts:delete_account" %} aria-current="page"{% endif %}>
+    <img class="tabbar__avatar" src="{{ user.profile.avatar_url }}" alt="" width="24" height="24">
+    <span>Profile</span>
+  </a>
+</nav>
+{% endwith %}

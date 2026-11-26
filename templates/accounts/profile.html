@@ -1,0 +1,43 @@
+{% extends "app_base.html" %}
+
+{% block title %}@{{ profile.user.username }}{% endblock %}
+
+{% block app %}
+<div class="profile">
+  <header class="profile__card glass">
+    <img class="profile__avatar" src="{{ profile.avatar_url }}" alt="" width="128" height="128">
+
+    <h1 class="profile__name">
+      @{{ profile.user.username }}
+      {% if profile.is_private %}<span class="profile__badge">Private</span>{% endif %}
+    </h1>
+
+    {% if profile.bio %}
+    <p class="profile__bio">{{ profile.bio }}</p>
+    {% elif user == profile.user %}
+    <p class="profile__bio profile__bio--empty">You haven't written a bio yet.</p>
+    {% endif %}
+
+    {% if user == profile.user %}
+    <div class="profile__actions">
+      <a class="button button--quiet" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+      <a class="button button--quiet" href="{% url 'accounts:settings' %}">Settings</a>
+    </div>
+    {% endif %}
+
+    <dl class="profile__stats">
+      <div><dt>Posts</dt><dd>{{ profile.posts_count }}</dd></div>
+      <div><dt>Followers</dt><dd>{{ profile.followers_count }}</dd></div>
+      <div><dt>Following</dt><dd>{{ profile.following_count }}</dd></div>
+    </dl>
+  </header>
+
+  <section class="profile__posts glass" aria-label="Posts">
+    <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="7" y="11" width="34" height="26" rx="6" stroke="currentColor" stroke-width="3"/>
+      <circle cx="24" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
+    </svg>
+    <p class="empty">No posts yet.</p>
+  </section>
+</div>
+{% endblock %}

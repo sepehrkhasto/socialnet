@@ -4,3 +4,7 @@ Django>=5.2.19,<5.3
 psycopg[binary]>=3.2,<3.4
 python-decouple==3.8
 Pillow>=11.0,<14
+# Argon2id password hashing (Django's recommended hasher)
+argon2-cffi>=25.1,<26
+
+django-axes>=9.1,<10

@@ -1,0 +1,11 @@
+{% extends "app_base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block app %}
+<section class="welcome glass">
+  <h1 class="welcome__title">Hi, @{{ user.username }}</h1>
+  <p class="welcome__text">Your feed shows up here once you and your friends start posting.</p>
+  <a class="button button--quiet welcome__action" href="{% url 'profile' username=user.username %}">View your profile</a>
+</section>
+{% endblock %}
