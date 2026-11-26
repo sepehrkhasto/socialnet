@@ -1,6 +1,8 @@
 from typing import Any
 
 from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import (
     LoginView,
     PasswordResetCompleteView,
@@ -11,15 +13,15 @@ from django.contrib.auth.views import (
 from django.core.exceptions import ValidationError
 from django.http import HttpRequest, HttpResponseBase
 from django.shortcuts import redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.generic import DetailView
+from django.views.generic import DetailView, UpdateView
 
-from .forms import LoginForm, SignupForm
+from .forms import LoginForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
-from .services import register_user
+from .services import register_user, update_profile
 
 
 class SignUpView(View):
@@ -88,3 +90,21 @@ class ProfileView(DetailView):
         profile = get_profile_by_username(username=self.kwargs["username"])
 
         return profile
+
+
+class EditProfileView(LoginRequiredMixin, UpdateView):
+    form_class = ProfileForm
+    template_name = "accounts/profile_edit.html"
+    success_message = "Profile updated."
+
+    def get_object(self, queryset=None):
+        return self.request.user.profile
+
+    def get_success_url(self):
+        return reverse("profile", kwargs={"username": self.request.user.username})
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        update_profile(profile=self.object, bio=data["bio"])
+        messages.success(self.request, self.success_message)
+        return redirect(self.get_success_url())

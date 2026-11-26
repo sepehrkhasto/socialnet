@@ -27,6 +27,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
+  // Live character counter for fields with data-counter="<id of the counter>"
+  document.querySelectorAll("[data-counter]").forEach((field) => {
+    const counter = document.getElementById(field.dataset.counter);
+    const max = Number(field.getAttribute("maxlength"));
+    if (!counter || !max) return;
+
+    const update = () => {
+      const left = max - field.value.length;
+      counter.textContent = `${left} left`;
+      counter.classList.toggle("field__count--near", left <= 10);
+    };
+    field.addEventListener("input", update);
+    update();
+  });
+
   // After a failed submit, put the cursor on the first field that needs fixing
   const firstInvalid = document.querySelector('[aria-invalid="true"]');
   if (firstInvalid) firstInvalid.focus();

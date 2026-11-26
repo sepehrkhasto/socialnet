@@ -1226,3 +1226,98 @@ a:hover {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   Edit profile
+   ========================================================================== */
+.profile__edit {
+  margin-top: var(--s4);
+  text-decoration: none;
+}
+
+.profile__edit:hover {
+  color: var(--ink);
+}
+
+.edit {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--s7) var(--s5);
+}
+
+.edit__header {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.edit__avatar {
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--mist);
+  box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--turquoise);
+}
+
+.edit__title {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.edit__handle {
+  color: var(--ink-soft);
+}
+
+.field__textarea {
+  resize: vertical;
+  min-height: 7rem;
+  line-height: 1.5;
+}
+
+.field__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--s4);
+}
+
+.field__count {
+  flex: none;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.field__count--near {
+  color: var(--danger);
+  font-weight: 500;
+}
+
+.form__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s5);
+}
+
+.button--auto {
+  width: auto;
+}
+
+.form__cancel {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+@media (max-width: 600px) {
+  .edit {
+    padding: var(--s5) var(--s4);
+  }
+
+  .field__meta {
+    flex-direction: column;
+    gap: var(--s1);
+  }
+}

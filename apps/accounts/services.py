@@ -22,3 +22,9 @@ def register_user(*, username, email, password):
 
     logger.info("User registered: id=%s", user.id)
     return user
+
+
+def update_profile(*, profile, bio):
+    profile.bio = bio
+    profile.save(update_fields=["bio", "updated_at"])
+    return profile

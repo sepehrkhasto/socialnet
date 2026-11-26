@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block title %}Edit profile{% endblock %}
+
+{% block content %}
+{% include "partials/topbar.html" %}
+
+<div class="edit">
+  <header class="edit__header">
+    <img class="edit__avatar" src="{{ profile.avatar_url }}" alt="" width="64" height="64">
+    <div>
+      <h1 class="edit__title">Edit profile</h1>
+      <p class="edit__handle">@{{ user.username }}</p>
+    </div>
+  </header>
+
+  <form class="form" method="post" novalidate data-submit-guard>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+    <div class="form__alert" role="alert">
+      {% for error in form.non_field_errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="field">
+      <label class="field__label" for="id_bio">Bio</label>
+      <textarea class="field__input field__textarea" name="bio" id="id_bio" rows="4"
+                maxlength="{{ form.bio.field.max_length }}"
+                data-counter="bio-count"
+                aria-describedby="bio-help bio-count bio-error"
+                {% if form.bio.errors %}aria-invalid="true"{% endif %}>{{ form.bio.value|default_if_none:'' }}</textarea>
+      <div class="field__meta">
+        <p class="field__help" id="bio-help">A line about you. Everyone who visits your profile can see it.</p>
+        <p class="field__count" id="bio-count">Up to {{ form.bio.field.max_length }} characters</p>
+      </div>
+      <p class="field__error" id="bio-error">{% for error in form.bio.errors %}{{ error }} {% endfor %}</p>
+    </div>
+
+    <div class="form__actions">
+      <button class="button button--auto" type="submit" data-busy-label="Saving…">Save changes</button>
+      <a class="form__cancel" href="{% url 'profile' username=user.username %}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

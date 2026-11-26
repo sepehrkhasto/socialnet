@@ -3,7 +3,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
-from .models import User
+from .models import Profile, User
 from .validators import username_validator, validate_username_not_reserved
 
 
@@ -52,3 +52,9 @@ class LoginForm(AuthenticationForm):
     def clean_username(self):
         username = self.cleaned_data["username"].strip().lower()
         return username
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["bio"]

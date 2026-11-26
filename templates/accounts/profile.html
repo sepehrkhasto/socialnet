@@ -21,6 +21,10 @@
       <p class="profile__bio profile__bio--empty">You haven't written a bio yet.</p>
       {% endif %}
 
+      {% if user == profile.user %}
+      <a class="button button--quiet profile__edit" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+      {% endif %}
+
       <dl class="profile__stats">
         <div><dt>Posts</dt><dd>{{ profile.posts_count }}</dd></div>
         <div><dt>Followers</dt><dd>{{ profile.followers_count }}</dd></div>
