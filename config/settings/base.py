@@ -186,6 +186,8 @@ SOCIAL = {
     "POST_IMAGE_MAX_BYTES": 5 * 1024 * 1024,
     "POST_MAX_IMAGES": 10,
     "AVATAR_MAX_BYTES": 2 * 1024 * 1024,
+    "AVATAR_MAX_SIDE": 512,  # px; avatars show at 128px, so 512 stays sharp on 3x screens
+    "AVATAR_MAX_PIXELS": 40_000_000,  # width × height; stops "decompression bomb" images
     "ALLOWED_IMAGE_FORMATS": ("JPEG", "PNG", "WEBP"),
     "CAPTION_MAX_LENGTH": 2200,
     "COMMENT_MAX_LENGTH": 1000,

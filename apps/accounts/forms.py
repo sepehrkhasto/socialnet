@@ -4,7 +4,12 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .models import Profile, User
-from .validators import username_validator, validate_username_not_reserved
+from .validators import (
+    avatar_extension_validator,
+    username_validator,
+    validate_username_not_reserved,
+    validator_avatar_size,
+)
 
 
 class SignupForm(forms.Form):
@@ -15,7 +20,7 @@ class SignupForm(forms.Form):
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
-        # allowed address
+
         return email
 
     def clean_username(self):
@@ -58,3 +63,7 @@ class ProfileForm(forms.ModelForm):
     class Meta:
         model = Profile
         fields = ["bio"]
+
+
+class AvatarForm(forms.Form):
+    avatar = forms.ImageField(validators=[avatar_extension_validator, validator_avatar_size])
