@@ -9,4 +9,5 @@ def get_profile_by_username(*, username):
         Profile.objects.select_related("user"),
         user__username=username.strip().lower(),
         user__is_active=True,
+        user__deletion_requested_at__isnull=True,
     )

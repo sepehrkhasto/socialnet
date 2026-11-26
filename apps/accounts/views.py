@@ -27,6 +27,7 @@ from apps.core.ratelimit import get_client_ip, is_rate_limited
 from .forms import AvatarForm, DeleteAccountForm, LoginForm, PrivacyForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
 from .services import (
+    cancel_account_deletion,
     register_user,
     request_account_deletion,
     set_avatar,
@@ -78,6 +79,14 @@ class SignInView(LoginView):
     template_name = "accounts/login.html"
     authentication_form = LoginForm
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+        user = form.get_user()
+        if user.deletion_requested_at:
+            cancel_account_deletion(user=user)
+            messages.success(self.request, "Welcome back! Your account won't be deleted.")
+        return response
 
 
 class ChangePasswordView(SuccessMessageMixin, PasswordChangeView):
