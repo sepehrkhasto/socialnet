@@ -128,7 +128,8 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # MUST be set before the very first `migrate`. Changing it later is painful.
 AUTH_USER_MODEL = "accounts.User"
 
-# Phase 1 adds "apps.accounts.backends.EmailOrUsernameBackend" here (login with either).
+# Login is by username only; email is used for password reset, never to log in.
+# So Django's default backend is all we need.
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
 ]
@@ -188,7 +189,6 @@ SOCIAL = {
     "ALLOWED_IMAGE_FORMATS": ("JPEG", "PNG", "WEBP"),
     "CAPTION_MAX_LENGTH": 2200,
     "COMMENT_MAX_LENGTH": 1000,
-    "BIO_MAX_LENGTH": 150,
     "FEED_PAGE_SIZE": 20,
 }
 

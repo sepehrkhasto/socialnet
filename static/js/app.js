@@ -20,6 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
     form.addEventListener("submit", () => {
       const button = form.querySelector('button[type="submit"]');
       if (!button || button.disabled) return;
+      button.dataset.idleLabel = button.textContent;
       button.disabled = true;
       button.setAttribute("aria-busy", "true");
       if (button.dataset.busyLabel) button.textContent = button.dataset.busyLabel;
@@ -33,5 +34,17 @@ document.addEventListener("DOMContentLoaded", () => {
   // Messages fade out on their own after a few seconds
   document.querySelectorAll(".toast").forEach((toast) => {
     setTimeout(() => toast.remove(), 6000);
+  });
+});
+
+// Back button: the browser can restore this page from its cache (bfcache)
+// exactly as it was left, with the submit button still disabled and saying
+// "Logging in…". Put every guarded button back to normal.
+window.addEventListener("pageshow", (event) => {
+  if (!event.persisted) return;
+  document.querySelectorAll('form[data-submit-guard] button[type="submit"]').forEach((button) => {
+    button.disabled = false;
+    button.removeAttribute("aria-busy");
+    if (button.dataset.idleLabel) button.textContent = button.dataset.idleLabel;
   });
 });
