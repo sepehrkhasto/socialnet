@@ -19,7 +19,10 @@
     {% endif %}
 
     {% if user == profile.user %}
-    <a class="button button--quiet profile__edit" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+    <div class="profile__actions">
+      <a class="button button--quiet" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+      <a class="button button--quiet" href="{% url 'accounts:settings' %}">Settings</a>
+    </div>
     {% endif %}
 
     <dl class="profile__stats">

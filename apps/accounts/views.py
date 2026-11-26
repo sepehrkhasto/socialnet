@@ -17,11 +17,11 @@ from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.views.decorators.debug import sensitive_post_parameters
-from django.views.generic import DetailView, UpdateView
+from django.views.generic import DetailView, TemplateView, UpdateView
 
-from .forms import AvatarForm, LoginForm, ProfileForm, SignupForm
+from .forms import AvatarForm, LoginForm, PrivacyForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
-from .services import register_user, set_avatar, update_profile
+from .services import register_user, set_avatar, set_privacy, update_profile
 
 
 class SignUpView(View):
@@ -110,6 +110,29 @@ class EditProfileView(LoginRequiredMixin, UpdateView):
         return redirect(self.get_success_url())
 
 
+class PrivacyView(LoginRequiredMixin, View):
+    http_method_names = ["post"]
+
+    def post(self, request):
+        form = PrivacyForm(request.POST)
+        if not form.is_valid():
+            messages.error(request, "Couldn't update your privacy setting. Try again.")
+            return redirect("accounts:settings")
+
+        is_private = form.cleaned_data["is_private"]
+        set_privacy(profile=request.user.profile, is_private=is_private)
+
+        if is_private:
+            messages.success(
+                request,
+                "Your account is now private. Only approved followers can see your posts.",
+            )
+        else:
+            messages.success(request, "Your account is now public. Anyone can see your posts.")
+
+        return redirect("accounts:settings")
+
+
 class AvatarUploadView(LoginRequiredMixin, View):
     http_method_names = ["post"]
 
@@ -129,3 +152,7 @@ class AvatarUploadView(LoginRequiredMixin, View):
             messages.success(request, "Profile photo updated.")
 
         return redirect("accounts:profile_edit")
+
+
+class SettingsView(LoginRequiredMixin, TemplateView):
+    template_name = "accounts/settings.html"

@@ -42,17 +42,17 @@ document.addEventListener("DOMContentLoaded", () => {
     update();
   });
 
-  // Photo picker: send the form as soon as a file is chosen.
-  // Without JavaScript the "Upload" button stays visible and does the same job.
+  // Forms that save on change: the photo picker and settings switches.
+  // Without JavaScript their submit button stays visible and does the same job.
   document.querySelectorAll("form[data-autosubmit]").forEach((form) => {
-    const input = form.querySelector('input[type="file"]');
+    const input = form.querySelector('input[type="file"], input[type="checkbox"]');
     const submit = form.querySelector('button[type="submit"]');
     const label = form.querySelector("label[data-busy-label]");
     if (!input) return;
     if (submit) submit.hidden = true;
 
     input.addEventListener("change", () => {
-      if (!input.files.length) return;
+      if (input.type === "file" && !input.files.length) return;
       if (label) {
         label.textContent = label.dataset.busyLabel;
         label.setAttribute("aria-busy", "true");

@@ -19,4 +19,6 @@ urlpatterns = [
     path("reset/done/", views.ResetPasswordCompleteView.as_view(), name="password_reset_complete"),
     path("profile/edit/", views.EditProfileView.as_view(), name="profile_edit"),
     path("profile/avatar/", views.AvatarUploadView.as_view(), name="avatar_upload"),
+    path("settings/", views.SettingsView.as_view(), name="settings"),
+    path("settings/privacy", views.PrivacyView.as_view(), name="settings_privacy"),
 ]

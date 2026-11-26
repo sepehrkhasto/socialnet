@@ -67,3 +67,9 @@ class ProfileForm(forms.ModelForm):
 
 class AvatarForm(forms.Form):
     avatar = forms.ImageField(validators=[avatar_extension_validator, validator_avatar_size])
+
+
+class PrivacyForm(forms.ModelForm):
+    class Meta:
+        model = Profile
+        fields = ["is_private"]

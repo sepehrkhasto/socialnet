@@ -34,6 +34,13 @@ def update_profile(*, profile, bio):
     return profile
 
 
+def set_privacy(*, profile, is_private):
+    profile.is_private = is_private
+    profile.save(update_fields=["is_private", "updated_at"])
+    logger.info("Privacy changed: profile_id=%s is_private=%s", profile.pk, is_private)
+    return profile
+
+
 @transaction.atomic
 def set_avatar(*, profile, image_file):
     limits = settings.SOCIAL
