@@ -1922,3 +1922,198 @@ a:hover {
   background: var(--paper);
   border-color: var(--turquoise);
 }
+
+/* ==========================================================================
+   Utility
+   ========================================================================== */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   Landing: "a circle forms", the one scroll-driven moment
+   Default (no support, or reduced motion): the finished picture with all three
+   lines of text, no pinning. With support: the section is tall, the stage sticks,
+   and scroll position drives every step.
+   ========================================================================== */
+.story {
+  padding: var(--section-space) var(--landing-gutter) 0;
+}
+
+.story__stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--s5);
+  max-width: var(--landing-max);
+  margin: 0 auto;
+}
+
+.story__art {
+  width: min(100%, 40rem, 62vh);
+  height: auto;
+  overflow: visible;
+}
+
+.story__ring--first {
+  stroke: var(--lapis);
+}
+
+.story__ring--second {
+  stroke: var(--turquoise);
+}
+
+.story__bead circle {
+  stroke-width: 6;
+}
+
+.story__captions {
+  display: grid;
+  gap: var(--s2);
+  text-align: center;
+}
+
+.story__caption {
+  max-width: 22ch;
+  margin-inline: auto;
+  font-size: clamp(1.6rem, 4.2vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.story__caption--1,
+.story__caption--2 {
+  color: var(--ink-soft);
+}
+
+.story__caption--3 {
+  color: var(--lapis);
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .story {
+      height: 320vh;
+      padding: 0;
+      view-timeline: --story block;
+    }
+
+    .story__stage {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      align-content: center;
+      padding: var(--s7) var(--landing-gutter) var(--s6);
+    }
+
+    /* The three lines share one spot and take turns */
+    .story__captions {
+      display: grid;
+      grid-template-areas: "caption";
+      min-height: 3.4em;
+    }
+
+    .story__caption {
+      grid-area: caption;
+      align-self: start;
+      color: var(--ink);
+    }
+
+    .story__caption--3 {
+      color: var(--lapis);
+    }
+
+    /* Every step runs on the same clock: how far the pinned section has scrolled */
+    .story__ring,
+    .story__bead,
+    .story__caption {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --story;
+      animation-range: contain 0% contain 100%;
+    }
+
+    /* 0–28%: the first ring draws itself */
+    .story__ring--first {
+      stroke-dasharray: 1;
+      animation-name: story-draw;
+    }
+
+    /* 30–62%: people join, one after another */
+    .story__bead {
+      transform-box: fill-box;
+      transform-origin: center;
+      /* undo the hero's time-based pop: these beads run on scroll */
+      animation-duration: auto;
+      animation-delay: 0s;
+    }
+
+    .story__bead:nth-of-type(1) { animation-name: story-bead-1; }
+    .story__bead:nth-of-type(2) { animation-name: story-bead-2; }
+    .story__bead:nth-of-type(3) { animation-name: story-bead-3; }
+    .story__bead:nth-of-type(4) { animation-name: story-bead-4; }
+    .story__bead:nth-of-type(5) { animation-name: story-bead-5; }
+
+    /* 66–88%: the second ring slides in and links: the halqe mark */
+    .story__ring--second {
+      animation-name: story-link;
+    }
+
+    .story__caption--1 { animation-name: story-caption-1; }
+    .story__caption--2 { animation-name: story-caption-2; }
+    .story__caption--3 { animation-name: story-caption-3; }
+  }
+}
+
+@keyframes story-draw {
+  0% { stroke-dashoffset: 1; }
+  28%, 100% { stroke-dashoffset: 0; }
+}
+
+@keyframes story-bead-1 { 0%, 30% { opacity: 0; transform: scale(0); } 36%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes story-bead-2 { 0%, 36% { opacity: 0; transform: scale(0); } 42%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes story-bead-3 { 0%, 42% { opacity: 0; transform: scale(0); } 48%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes story-bead-4 { 0%, 48% { opacity: 0; transform: scale(0); } 54%, 100% { opacity: 1; transform: scale(1); } }
+@keyframes story-bead-5 { 0%, 54% { opacity: 0; transform: scale(0); } 60%, 100% { opacity: 1; transform: scale(1); } }
+
+@keyframes story-link {
+  0%, 66% { opacity: 0; transform: translateX(240px); }
+  70% { opacity: 1; }
+  88%, 100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes story-caption-1 {
+  0%, 26% { opacity: 1; transform: translateY(0); }
+  31%, 100% { opacity: 0; transform: translateY(-0.4em); }
+}
+
+@keyframes story-caption-2 {
+  0%, 29% { opacity: 0; transform: translateY(0.4em); }
+  34%, 62% { opacity: 1; transform: translateY(0); }
+  67%, 100% { opacity: 0; transform: translateY(-0.4em); }
+}
+
+@keyframes story-caption-3 {
+  0%, 65% { opacity: 0; transform: translateY(0.4em); }
+  70%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+/* Bot trap on the sign-up form: moved off screen rather than display:none,
+   because some bots skip fields that are display:none */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

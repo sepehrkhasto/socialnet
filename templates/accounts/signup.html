@@ -9,13 +9,23 @@
   <form class="form" method="post" novalidate data-submit-guard>
     {% csrf_token %}
 
-    {% if form.non_field_errors %}
+    {# The trap field is hidden, so its error is shown up here with the general ones. #}
+    {% if form.non_field_errors or form.website.errors %}
     <div class="form__alert" role="alert">
       {% for error in form.non_field_errors %}
       <p>{{ error }}</p>
       {% endfor %}
+      {% for error in form.website.errors %}
+      <p>{{ error }}</p>
+      {% endfor %}
     </div>
     {% endif %}
+
+    {# Bot trap: people never see or fill this; simple bots fill every field. #}
+    <div class="trap" aria-hidden="true">
+      <label for="id_website">Leave this field empty</label>
+      <input type="text" name="website" id="id_website" value="" tabindex="-1" autocomplete="off">
+    </div>
 
     <div class="field">
       <label class="field__label" for="id_username">Username</label>

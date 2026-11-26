@@ -17,6 +17,7 @@ class SignupForm(forms.Form):
     email = forms.EmailField()
     password1 = forms.CharField(widget=forms.PasswordInput, strip=False)
     password2 = forms.CharField(widget=forms.PasswordInput, strip=False)
+    website = forms.CharField(required=False)
 
     def clean_email(self):
         email = self.cleaned_data["email"].strip().lower()
@@ -28,6 +29,15 @@ class SignupForm(forms.Form):
         username_validator(username)
         validate_username_not_reserved(username)
         return username
+
+    def clean_website(self):
+        website = self.cleaned_data["website"]
+        if website:
+            raise ValidationError(
+                "We couldn't create your account. Please try again.",
+                code="bot_suspected",
+            )
+        return website
 
     def clean(self):
         cleaned = super().clean()
