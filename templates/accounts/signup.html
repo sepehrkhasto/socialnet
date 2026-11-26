@@ -25,7 +25,7 @@
              maxlength="30" required
              aria-describedby="username-help username-error"
              {% if form.username.errors %}aria-invalid="true"{% endif %}>
-      <p class="field__help" id="username-help">3–30 characters: lowercase letters, numbers, dots or underscores.</p>
+      <p class="field__help" id="username-help">3–30 characters: lowercase letters, numbers, dots or underscores. A dot can't come first, last, or next to another dot.</p>
       <p class="field__error" id="username-error">{% for error in form.username.errors %}{{ error }} {% endfor %}</p>
     </div>
 

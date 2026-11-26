@@ -23,13 +23,19 @@ RESERVED_USERNAMES = frozenset(
         "reports",
         "null",
         "undefined",
+        "staff",
+        "official",
+        "moderator",
+        "halqe",
+        "system",
     }
 )
 
 username_validator = RegexValidator(
-    regex=r"^[a-z0-9._]{3,30}$",
+    regex=r"^(?!\.)(?!.*\.\.)[a-z0-9._]{3,30}(?<!\.)\Z",
     message=(
-        "Username must be 3-30 characters: lowercase letters, digits, dots or underscores only."
+        "Username must be 3-30 characters: lowercase letters, digits, dots or underscores. "
+        "A dot can't come first, last, or next to another dot."
     ),
     code="invalid_username",
 )
