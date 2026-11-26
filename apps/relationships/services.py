@@ -39,3 +39,24 @@ def follow_user(*, follower, target):
         logger.info("Follow created: follower_id=%s target_id=%s", follower.pk, target.pk)
 
     return "following"
+
+
+
+@transaction.atomic
+def unfollow_user(*, follower, target):
+    deleted, _ = Follow.objects.filter(follower=follower, following=target).delete()
+    if not deleted:
+        return
+
+    Profile.objects.filter(user=follower, following_count__gt=0).update(
+        following_count=F("following_count") - 1
+    )
+    Profile.objects.filter(user=target, followers_count__gt=0).update(
+        followers_count=F("followers_count") - 1
+    )
+    logger.info("Follow removed: follower_id=%s target_id=%s", follower.pk, target.pk)
+
+
+
+
+
