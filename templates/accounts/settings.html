@@ -22,5 +22,18 @@
       <button class="button button--compact setting__save" type="submit">Save</button>
     </form>
   </section>
+
+  <section class="settings__card glass" aria-labelledby="security-title">
+    <h2 class="settings__heading" id="security-title">Security</h2>
+    <a class="setting-link" href="{% url 'accounts:password_change' %}">
+      <span class="setting-link__text">
+        <span class="setting__label">Password</span>
+        <span class="setting__help">Change the password you use to log in.</span>
+      </span>
+      <svg class="setting-link__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+  </section>
 </div>
 {% endblock %}
