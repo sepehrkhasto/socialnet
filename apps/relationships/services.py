@@ -45,7 +45,7 @@ def follow_user(*, follower, target):
 def unfollow_user(*, follower, target):
     deleted, _ = Follow.objects.filter(follower=follower, following=target).delete()
     if not deleted:
-        return
+        return False
 
     Profile.objects.filter(user=follower, following_count__gt=0).update(
         following_count=F("following_count") - 1
@@ -54,21 +54,23 @@ def unfollow_user(*, follower, target):
         followers_count=F("followers_count") - 1
     )
     logger.info("Follow removed: follower_id=%s target_id=%s", follower.pk, target.pk)
+    return True
 
 
 def cancel_follow_request(*, requester, target):
     deleted, _ = FollowRequest.objects.filter(requester=requester, target=target).delete()
     if not deleted:
-        return
+        return False
 
     logger.info("Follow request cancelled: requester_id=%s target_id=%s", requester.pk, target.pk)
+    return True
 
 
 @transaction.atomic
 def approve_follow_request(*, owner, requester):
     deleted, _ = FollowRequest.objects.filter(requester=requester, target=owner).delete()
     if not deleted:
-        return
+        return False
 
     _, created = Follow.objects.get_or_create(follower=requester, following=owner)
     if created:
@@ -76,13 +78,16 @@ def approve_follow_request(*, owner, requester):
         Profile.objects.filter(user=owner).update(followers_count=F("followers_count") + 1)
         logger.info("Follow request approved: requester_id=%s owner_id=%s", requester.pk, owner.pk)
 
+    return True
+
 
 def decline_follow_request(*, owner, requester):
     deleted, _ = FollowRequest.objects.filter(requester=requester, target=owner).delete()
     if not deleted:
-        return
+        return False
 
     logger.info("Follow request declined: requester_id=%s owner_id=%s", requester.pk, owner.pk)
+    return True
 
 
 @transaction.atomic
@@ -92,7 +97,7 @@ def block_user(*, blocker, blocked):
 
     _, created = Block.objects.get_or_create(blocker=blocker, blocked=blocked)
     if not created:
-        return
+        return False
 
     unfollow_user(follower=blocker, target=blocked)
     unfollow_user(follower=blocked, target=blocker)
@@ -100,14 +105,16 @@ def block_user(*, blocker, blocked):
     cancel_follow_request(requester=blocked, target=blocker)
 
     logger.info("Block created: blocker_id=%s blocked_id=%s", blocker.pk, blocked.pk)
+    return True
 
 
 def unblock_user(*, blocker, blocked):
     deleted, _ = Block.objects.filter(blocker=blocker, blocked=blocked).delete()
     if not deleted:
-        return
+        return False
 
     logger.info("Block removed: blocker_id=%s blocked_id=%s", blocker.pk, blocked.pk)
+    return True
 
 
 @transaction.atomic
