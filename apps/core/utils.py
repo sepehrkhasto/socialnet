@@ -1,5 +1,6 @@
 import os
 import uuid
+
 from django.utils.http import url_has_allowed_host_and_scheme
 
 
@@ -7,7 +8,6 @@ def avatar_upload_to(instance, filename):
     ext = os.path.splitext(filename)[1].lower()
     path = f"avatars/{instance.user_id}/{uuid.uuid4().hex}{ext}"
     return path
-
 
 
 def safe_next_url(request, fallback):
