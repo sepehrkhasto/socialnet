@@ -51,3 +51,37 @@ def can_view_posts(*, viewer, target):
         return True
 
     return state == "following"
+
+
+def followers_of(*, user, oldest_first=False):
+    ordering = "created_at" if oldest_first else "-created_at"
+    return (
+        Follow.objects.filter(following=user).select_related("follower__profile").order_by(ordering)
+    )
+
+
+def following_of(*, user, oldest_first=False):
+
+    ordering = "created_at" if oldest_first else "-created_at"
+    return (
+        Follow.objects.filter(follower=user).select_related("following__profile").order_by(ordering)
+    )
+
+
+def pending_requests_for(*, user, oldest_first=False):
+    ordering = "created_at" if oldest_first else "-created_at"
+
+    return (
+        FollowRequest.objects.filter(target=user)
+        .select_related("requester__profile")
+        .order_by(ordering)
+    )
+
+
+def blocked_users_of(*, user):
+
+    return (
+        Block.objects.filter(blocker=user)
+        .select_related("blocked__profile")
+        .order_by("-created_at")
+    )
