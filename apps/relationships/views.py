@@ -1,1 +1,138 @@
-# Create your views here.
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import ValidationError
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views import View
+
+from apps.accounts.selectors import get_profile_by_username
+from apps.core.utils import safe_next_url
+
+from .services import (
+    approve_follow_request,
+    block_user,
+    cancel_follow_request,
+    decline_follow_request,
+    follow_user,
+    unblock_user,
+    unfollow_user,
+)
+
+
+class RelationshipActionView(LoginRequiredMixin, View):
+    http_method_names = ["post"]
+
+    def get_target(self):
+        profile = get_profile_by_username(username=self.kwargs["username"])
+        return profile.user
+
+    def get_fallback_url(self, target):
+        return reverse("profile", kwargs={"username": target.username})
+
+    def redirect_back(self, target):
+        return redirect(safe_next_url(self.request, fallback=self.get_fallback_url(target)))
+
+
+class FollowView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        target = self.get_target()
+
+        try:
+            result = follow_user(follower=request.user, target=target)
+        except ValidationError as e:
+            messages.error(request, e.messages[0])
+            return self.redirect_back(target)
+
+        if result == "requested":
+            messages.success(
+                request,
+                f"Follow request sent to @{target.username}. They'll see it in their requests.",
+            )
+        else:
+            messages.success(request, f"You're now following @{target.username}.")
+
+        return self.redirect_back(target)
+
+
+class UnfollowView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        target = self.get_target()
+
+        if unfollow_user(follower=request.user, target=target):
+            messages.success(request, f"You unfollowed @{target.username}.")
+        else:
+            messages.info(request, f"You weren't following @{target.username}.")
+
+        return self.redirect_back(target)
+
+
+class CancelFollowRequestView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        target = self.get_target()
+
+        if cancel_follow_request(requester=request.user, target=target):
+            messages.success(request, f"Follow request to @{target.username} cancelled.")
+        else:
+            messages.info(request, f"There's no pending request to @{target.username}.")
+
+        return self.redirect_back(target)
+
+
+class ApproveFollowRequestView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        requester = self.get_target()
+
+        if approve_follow_request(owner=request.user, requester=requester):
+            messages.success(request, f"@{requester.username} now follows you.")
+        else:
+            messages.info(request, "This request is no longer pending.")
+
+        return self.redirect_back(requester)
+
+
+class DeclineFollowRequestView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        requester = self.get_target()
+
+        if decline_follow_request(owner=request.user, requester=requester):
+            messages.success(request, f"You declined @{requester.username}'s request.")
+        else:
+            messages.info(request, "This request is no longer pending.")
+
+        return self.redirect_back(requester)
+
+
+class BlockView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        target = self.get_target()
+
+        try:
+            blocked = block_user(blocker=request.user, blocked=target)
+        except ValidationError as e:
+            messages.error(request, e.messages[0])
+            return self.redirect_back(target)
+
+        if blocked:
+            messages.success(
+                request,
+                f"You blocked @{target.username}. They can't find your profile or follow you.",
+            )
+        else:
+            messages.info(request, f"You've already blocked @{target.username}.")
+
+        return self.redirect_back(target)
+
+
+class UnblockView(RelationshipActionView):
+    def post(self, request, *args, **kwargs):
+        target = self.get_target()
+
+        if unblock_user(blocker=request.user, blocked=target):
+            messages.success(
+                request,
+                f"You unblocked @{target.username}. They can find your profile again.",
+            )
+        else:
+            messages.info(request, f"@{target.username} isn't blocked.")
+
+        return self.redirect_back(target)
