@@ -56,7 +56,13 @@ def can_view_posts(*, viewer, target):
 def followers_of(*, user, oldest_first=False):
     ordering = "created_at" if oldest_first else "-created_at"
     return (
-        Follow.objects.filter(following=user).select_related("follower__profile").order_by(ordering)
+        Follow.objects.filter(
+            following=user,
+            follower__is_active=True,
+            follower__deletion_requested_at__isnull=True,
+        )
+        .select_related("follower__profile")
+        .order_by(ordering)
     )
 
 
@@ -64,7 +70,13 @@ def following_of(*, user, oldest_first=False):
 
     ordering = "created_at" if oldest_first else "-created_at"
     return (
-        Follow.objects.filter(follower=user).select_related("following__profile").order_by(ordering)
+        Follow.objects.filter(
+            follower=user,
+            following__is_active=True,
+            following__deletion_requested_at__isnull=True,
+        )
+        .select_related("following__profile")
+        .order_by(ordering)
     )
 
 
@@ -72,7 +84,11 @@ def pending_requests_for(*, user, oldest_first=False):
     ordering = "created_at" if oldest_first else "-created_at"
 
     return (
-        FollowRequest.objects.filter(target=user)
+        FollowRequest.objects.filter(
+            target=user,
+            requester__is_active=True,
+            requester__deletion_requested_at__isnull=True,
+        )
         .select_related("requester__profile")
         .order_by(ordering)
     )
@@ -81,7 +97,9 @@ def pending_requests_for(*, user, oldest_first=False):
 def blocked_users_of(*, user):
 
     return (
-        Block.objects.filter(blocker=user)
+        Block.objects.filter(
+            blocker=user, blocked__is_active=True, blocked__deletion_requested_at__isnull=True
+        )
         .select_related("blocked__profile")
         .order_by("-created_at")
     )
