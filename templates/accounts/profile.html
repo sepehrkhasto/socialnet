@@ -2,14 +2,37 @@
 
 {% block title %}@{{ profile.user.username }}{% endblock %}
 
+{# Context from ProfileView: profile, and for relationships: relationship (relationship_state), has_incoming_request, can_view. #}
 {% block app %}
 <div class="profile">
-  <header class="profile__card glass">
-    <img class="profile__avatar" src="{{ profile.avatar_url }}" alt="" width="128" height="128">
+  {% if has_incoming_request %}
+  <section class="request-banner card" aria-label="Follow request">
+    <img class="request-banner__avatar" src="{{ profile.avatar_url }}" alt="" width="40" height="40">
+    <p class="request-banner__text"><strong>@{{ profile.user.username }}</strong> wants to follow you.</p>
+    <div class="request-banner__actions">
+      <form method="post" action="{% url 'relationships:approve_request' username=profile.user.username %}" data-submit-guard>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="button button--compact" type="submit">Confirm</button>
+      </form>
+      <form method="post" action="{% url 'relationships:decline_request' username=profile.user.username %}" data-submit-guard>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="button button--quiet" type="submit">Delete</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  <header class="profile__card card">
+    <div class="profile__portrait">
+      <img class="profile__avatar" src="{{ profile.avatar_url }}" alt="" width="136" height="136">
+    </div>
 
     <h1 class="profile__name">
-      @{{ profile.user.username }}
+      <span><span class="handle-at">@</span>{{ profile.user.username }}</span>
       {% if profile.is_private %}<span class="profile__badge">Private</span>{% endif %}
+      {% if relationship == "followed_by" %}<span class="profile__badge profile__badge--circle">Follows you</span>{% endif %}
     </h1>
 
     {% if profile.bio %}
@@ -21,23 +44,53 @@
     {% if user == profile.user %}
     <div class="profile__actions">
       <a class="button button--quiet" href="{% url 'accounts:profile_edit' %}">Edit profile</a>
+      {% if profile.is_private %}
+      <a class="button button--quiet" href="{% url 'relationships:follow_requests' %}">Requests</a>
+      {% endif %}
       <a class="button button--quiet" href="{% url 'accounts:settings' %}">Settings</a>
+    </div>
+    {% elif relationship %}
+    <div class="profile__actions">
+      {% include "relationships/_relationship_actions.html" with target=profile.user state=relationship %}
     </div>
     {% endif %}
 
     <dl class="profile__stats">
       <div><dt>Posts</dt><dd>{{ profile.posts_count }}</dd></div>
-      <div><dt>Followers</dt><dd>{{ profile.followers_count }}</dd></div>
-      <div><dt>Following</dt><dd>{{ profile.following_count }}</dd></div>
+      <div>
+        <dt><a class="profile__stat-link" href="{% url 'relationships:followers' username=profile.user.username %}">Followers</a></dt>
+        <dd>{{ profile.followers_count }}</dd>
+      </div>
+      <div>
+        <dt><a class="profile__stat-link" href="{% url 'relationships:following' username=profile.user.username %}">Following</a></dt>
+        <dd>{{ profile.following_count }}</dd>
+      </div>
     </dl>
   </header>
 
-  <section class="profile__posts glass" aria-label="Posts">
+  <section class="profile__posts card" aria-label="Posts">
+    {% if can_view is False %}
+    <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <rect x="11" y="21" width="26" height="19" rx="5" stroke="currentColor" stroke-width="3"/>
+      <path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    {% if relationship == "blocked" %}
+    <p class="people__state-title">You've blocked @{{ profile.user.username }}</p>
+    <p class="empty">Unblock them to see their posts.</p>
+    {% elif relationship == "requested" %}
+    <p class="people__state-title">This account is private</p>
+    <p class="empty">You'll see @{{ profile.user.username }}'s posts once they accept your request.</p>
+    {% else %}
+    <p class="people__state-title">This account is private</p>
+    <p class="empty">Follow @{{ profile.user.username }} to see their posts.</p>
+    {% endif %}
+    {% else %}
     <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
       <rect x="7" y="11" width="34" height="26" rx="6" stroke="currentColor" stroke-width="3"/>
       <circle cx="24" cy="24" r="6" stroke="currentColor" stroke-width="3"/>
     </svg>
     <p class="empty">No posts yet.</p>
+    {% endif %}
   </section>
 </div>
 {% endblock %}

@@ -1,0 +1,61 @@
+{% extends "app_base.html" %}
+
+{% block title %}Follow requests{% endblock %}
+
+{% block app %}
+<div class="people-page">
+  {# Reached from the profile (default) or from Settings (?from=settings): the way back goes where you came from. #}
+  {% if request.GET.from == "settings" %}
+  <a class="back-link" href="{% url 'accounts:settings' %}">Settings</a>
+  {% else %}
+  <a class="back-link" href="{% url 'profile' username=user.username %}">@{{ user.username }}</a>
+  {% endif %}
+
+  <header>
+    <h1 class="settings__page-title">Follow requests</h1>
+    {% if user.profile.is_private %}
+    <p class="settings__lead">People who want to follow you. Once you confirm, they can see your posts.</p>
+    {% else %}
+    <p class="settings__lead">Your account is public, so people can follow you without asking.</p>
+    {% endif %}
+  </header>
+
+  <section class="people card" aria-label="Requests">
+    {% if follow_requests %}
+    <ul class="people__list">
+      {% for follow_request in follow_requests %}
+      {% with person=follow_request.requester %}
+      <li class="person person--stacked">
+        {% include "relationships/_person.html" %}
+        <div class="person__actions">
+          {# next is the page without ?page=, so confirming the last request on a page never lands on an empty page #}
+          <form method="post" action="{% url 'relationships:approve_request' username=person.username %}" data-submit-guard>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}{% if request.GET.from == "settings" %}?from=settings{% endif %}">
+            <button class="button button--compact" type="submit" aria-label="Confirm @{{ person.username }}">Confirm</button>
+          </form>
+          <form method="post" action="{% url 'relationships:decline_request' username=person.username %}" data-submit-guard>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}{% if request.GET.from == "settings" %}?from=settings{% endif %}">
+            <button class="button button--quiet" type="submit" aria-label="Delete @{{ person.username }}'s request">Delete</button>
+          </form>
+        </div>
+      </li>
+      {% endwith %}
+      {% endfor %}
+    </ul>
+
+    {% include "relationships/_pagination.html" %}
+
+    {% else %}
+    <div class="people__state">
+      <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="20" cy="18" r="7" stroke="currentColor" stroke-width="3"/>
+        <path d="M8 38c1.5-6.5 6.3-10 12-10s10.5 3.5 12 10M34 18v10M29 23h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <p class="empty">No follow requests right now.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
