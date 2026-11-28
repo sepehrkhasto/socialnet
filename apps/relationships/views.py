@@ -1,13 +1,17 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.views import View
+from django.views.generic import ListView
 
 from apps.accounts.selectors import get_profile_by_username
 from apps.core.utils import safe_next_url
 
+from .models import Follow
+from .selectors import can_view_posts, followers_of, relationship_state
 from .services import (
     approve_follow_request,
     block_user,
@@ -136,3 +140,35 @@ class UnblockView(RelationshipActionView):
             messages.info(request, f"@{target.username} isn't blocked.")
 
         return self.redirect_back(target)
+
+
+class FollowersListView(LoginRequiredMixin, ListView):
+    paginate_by = 30
+    template_name = "relationships/followers.html"
+    context_object_name = "follows"
+
+    def get(self, request, *args, **kwargs):
+        profile = get_profile_by_username(username=self.kwargs["username"])
+        self.target = profile.user
+
+        state = relationship_state(viewer=request.user, target=self.target)
+        if state == "blocked_by":
+            raise Http404
+
+        self.can_view = can_view_posts(viewer=request.user, target=self.target)
+        self.sort = "oldest" if request.GET.get("sort") == "oldest" else "newest"
+
+        return super().get(request, *args, **kwargs)
+
+    def get_queryset(self):
+        if not self.can_view:
+            return Follow.objects.none()
+
+        return followers_of(user=self.target, oldest_first=self.sort == "oldest")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["target"] = self.target
+        context["can_view"] = self.can_view
+        context["sort"] = self.sort
+        return context
