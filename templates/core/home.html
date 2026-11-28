@@ -3,9 +3,16 @@
 {% block title %}Home{% endblock %}
 
 {% block app %}
-<section class="welcome glass">
-  <h1 class="welcome__title">Hi, @{{ user.username }}</h1>
-  <p class="welcome__text">Your feed shows up here once you and your friends start posting.</p>
-  <a class="button button--quiet welcome__action" href="{% url 'profile' username=user.username %}">View your profile</a>
+<section class="welcome card">
+  <div class="welcome__body">
+    <h1 class="welcome__title">Hi, <span class="handle-at">@</span>{{ user.username }}</h1>
+    <p class="welcome__text">Your feed shows up here once you and your friends start posting.</p>
+    <a class="button button--quiet welcome__action" href="{% url 'profile' username=user.username %}">View your profile</a>
+  </div>
+  <svg class="welcome__rings" viewBox="0 0 200 120" fill="none" aria-hidden="true">
+    <circle cx="74" cy="60" r="44" stroke-width="12"/>
+    <circle cx="126" cy="60" r="44" stroke-width="12"/>
+    <path d="M74 16a44 44 0 0 1 30.6 12.4" stroke-width="12"/>
+  </svg>
 </section>
 {% endblock %}

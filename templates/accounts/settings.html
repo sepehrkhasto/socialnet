@@ -7,7 +7,7 @@
   <h1 class="settings__title">Settings</h1>
 
   {# Shown by app.js; the choice lives in this browser only. #}
-  <section class="settings__card glass" aria-labelledby="appearance-title" data-appearance hidden>
+  <section class="settings__card card" aria-labelledby="appearance-title" data-appearance hidden>
     <h2 class="settings__heading" id="appearance-title">Appearance</h2>
     <div class="segmented" role="radiogroup" aria-labelledby="appearance-title">
       <label class="segmented__option">
@@ -27,7 +27,7 @@
   </section>
 
   {# Each section is its own form posting to its own view. More sections join this page later. #}
-  <section class="settings__card glass" aria-labelledby="privacy-title">
+  <section class="settings__card card" aria-labelledby="privacy-title">
     <h2 class="settings__heading" id="privacy-title">Privacy</h2>
 
     <form class="setting" method="post" action="{% url 'accounts:settings_privacy' %}" data-autosubmit>
@@ -41,9 +41,29 @@
              {% if user.profile.is_private %}checked{% endif %}>
       <button class="button button--compact setting__save" type="submit">Save</button>
     </form>
+
+    <a class="setting-link setting-link--spaced" href="{% url 'relationships:follow_requests' %}?from=settings">
+      <span class="setting-link__text">
+        <span class="setting__label">Follow requests</span>
+        <span class="setting__help">Confirm or delete people who asked to follow you.</span>
+      </span>
+      <svg class="setting-link__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+
+    <a class="setting-link" href="{% url 'relationships:blocked_accounts' %}">
+      <span class="setting-link__text">
+        <span class="setting__label">Blocked accounts</span>
+        <span class="setting__help">See who you've blocked and unblock them.</span>
+      </span>
+      <svg class="setting-link__chevron" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m9 6 6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
   </section>
 
-  <section class="settings__card glass" aria-labelledby="security-title">
+  <section class="settings__card card" aria-labelledby="security-title">
     <h2 class="settings__heading" id="security-title">Security</h2>
     <a class="setting-link" href="{% url 'accounts:password_change' %}">
       <span class="setting-link__text">
@@ -56,7 +76,7 @@
     </a>
   </section>
 
-  <section class="settings__card glass" aria-labelledby="account-title">
+  <section class="settings__card card" aria-labelledby="account-title">
     <h2 class="settings__heading" id="account-title">Account</h2>
     <a class="setting-link setting-link--danger" href="{% url 'accounts:delete_account' %}">
       <span class="setting-link__text">

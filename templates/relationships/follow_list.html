@@ -1,0 +1,86 @@
+{% extends "app_base.html" %}
+
+{% block title %}{% if list_kind == "followers" %}Followers of{% else %}Followed by{% endif %} @{{ target.username }}{% endblock %}
+
+{# Followers and Following share this page. `list_kind` says which one, and which side of each Follow is the person. #}
+{% block app %}
+<div class="people-page">
+  <a class="back-link" href="{% url 'profile' username=target.username %}">@{{ target.username }}</a>
+
+  <h1 class="visually-hidden">{% if list_kind == "followers" %}Followers of{% else %}Followed by{% endif %} @{{ target.username }}</h1>
+
+  <nav class="list-tabs" aria-label="Lists">
+    <a class="list-tabs__tab" href="{% url 'relationships:followers' username=target.username %}"{% if list_kind == "followers" %} aria-current="page"{% endif %}>
+      Followers <span class="list-tabs__count">{{ target.profile.followers_count }}</span>
+    </a>
+    <a class="list-tabs__tab" href="{% url 'relationships:following' username=target.username %}"{% if list_kind == "following" %} aria-current="page"{% endif %}>
+      Following <span class="list-tabs__count">{{ target.profile.following_count }}</span>
+    </a>
+  </nav>
+
+  <section class="people card">
+    {% if not can_view %}
+    <div class="people__state">
+      <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <rect x="11" y="21" width="26" height="19" rx="5" stroke="currentColor" stroke-width="3"/>
+        <path d="M17 21v-5a7 7 0 0 1 14 0v5" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      {% if target.profile.is_private %}
+      <p class="people__state-title">This account is private</p>
+      <p class="empty">Once @{{ target.username }} accepts your follow request, you'll see this list.</p>
+      {% else %}
+      <p class="people__state-title">You've blocked @{{ target.username }}</p>
+      <p class="empty">Unblock them from their profile to see this list.</p>
+      {% endif %}
+    </div>
+
+    {% elif follows %}
+    {% if paginator.count > 1 %}
+    <div class="people__toolbar">
+      <nav class="sort" aria-label="Sort">
+        <a class="sort__option" href="?sort=newest"{% if sort == "newest" %} aria-current="true"{% endif %}>Newest</a>
+        <a class="sort__option" href="?sort=oldest"{% if sort == "oldest" %} aria-current="true"{% endif %}>Oldest</a>
+      </nav>
+    </div>
+    {% endif %}
+
+    <ul class="people__list">
+      {% for follow in follows %}
+      <li class="person">
+        {% if list_kind == "followers" %}
+        {% include "relationships/_person.html" with person=follow.follower %}
+        {% else %}
+        {% include "relationships/_person.html" with person=follow.following %}
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+
+    {% include "relationships/_pagination.html" %}
+
+    {% else %}
+    <div class="people__state">
+      <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="18" cy="24" r="9" stroke="currentColor" stroke-width="3"/>
+        <circle cx="30" cy="24" r="9" stroke="currentColor" stroke-width="3"/>
+      </svg>
+      {% if list_kind == "followers" %}
+        {% if target == user %}
+        <p class="people__state-title">No followers yet</p>
+        <p class="empty">When people follow you, they'll show up here.</p>
+        {% else %}
+        <p class="empty">@{{ target.username }} doesn't have any followers yet.</p>
+        {% endif %}
+      {% else %}
+        {% if target == user %}
+        <p class="people__state-title">You're not following anyone yet</p>
+        <p class="empty">Find people you know and follow them from their profile.</p>
+        {% else %}
+        <p class="empty">@{{ target.username }} isn't following anyone yet.</p>
+        {% endif %}
+      {% endif %}
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

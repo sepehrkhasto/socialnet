@@ -1,0 +1,46 @@
+{% extends "app_base.html" %}
+
+{% block title %}Blocked accounts{% endblock %}
+
+{% block app %}
+<div class="people-page">
+  <a class="back-link" href="{% url 'accounts:settings' %}">Settings</a>
+
+  <header>
+    <h1 class="settings__page-title">Blocked accounts</h1>
+    <p class="settings__lead">People you block can't find your profile or follow you. They aren't told when you block or unblock them.</p>
+  </header>
+
+  <section class="people card" aria-label="Blocked accounts">
+    {% if blocks %}
+    <ul class="people__list">
+      {% for block in blocks %}
+      {% with person=block.blocked %}
+      <li class="person">
+        {% include "relationships/_person.html" %}
+        <div class="person__actions">
+          <form method="post" action="{% url 'relationships:unblock' username=person.username %}" data-submit-guard>
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.path }}">
+            <button class="button button--quiet" type="submit" aria-label="Unblock @{{ person.username }}">Unblock</button>
+          </form>
+        </div>
+      </li>
+      {% endwith %}
+      {% endfor %}
+    </ul>
+
+    {% include "relationships/_pagination.html" %}
+
+    {% else %}
+    <div class="people__state">
+      <svg class="empty__icon" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <circle cx="24" cy="24" r="14" stroke="currentColor" stroke-width="3"/>
+        <path d="m14 34 20-20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <p class="empty">You haven't blocked anyone.</p>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}
