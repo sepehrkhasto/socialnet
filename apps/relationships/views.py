@@ -12,6 +12,7 @@ from apps.core.utils import safe_next_url
 
 from .models import Follow
 from .selectors import (
+    blocked_users_of,
     can_view_posts,
     followers_of,
     following_of,
@@ -206,3 +207,12 @@ class FollowRequestListView(LoginRequiredMixin, ListView):
 
     def get_queryset(self):
         return pending_requests_for(user=self.request.user)
+
+
+class BlockedListView(LoginRequiredMixin, ListView):
+    paginate_by = 30
+    template_name = "relationships/blocked_list.html"
+    context_object_name = "blocks"
+
+    def get_queryset(self):
+        return blocked_users_of(user=self.request.user)
