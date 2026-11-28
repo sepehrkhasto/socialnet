@@ -11,7 +11,7 @@ from apps.accounts.selectors import get_profile_by_username
 from apps.core.utils import safe_next_url
 
 from .models import Follow
-from .selectors import can_view_posts, followers_of, relationship_state
+from .selectors import can_view_posts, followers_of, following_of, relationship_state
 from .services import (
     approve_follow_request,
     block_user,
@@ -142,10 +142,11 @@ class UnblockView(RelationshipActionView):
         return self.redirect_back(target)
 
 
-class FollowersListView(LoginRequiredMixin, ListView):
+class ProfileFollowListView(LoginRequiredMixin, ListView):
     paginate_by = 30
-    template_name = "relationships/followers.html"
+    template_name = "relationships/follow_list.html"
     context_object_name = "follows"
+    list_kind = None
 
     def get(self, request, *args, **kwargs):
         profile = get_profile_by_username(username=self.kwargs["username"])
@@ -164,11 +165,29 @@ class FollowersListView(LoginRequiredMixin, ListView):
         if not self.can_view:
             return Follow.objects.none()
 
-        return followers_of(user=self.target, oldest_first=self.sort == "oldest")
+        return self.get_list()
+
+    def get_list(self):
+        raise NotImplementedError
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["target"] = self.target
         context["can_view"] = self.can_view
         context["sort"] = self.sort
+        context["list_kind"] = self.list_kind
         return context
+
+
+class FollowersListView(ProfileFollowListView):
+    list_kind = "followers"
+
+    def get_list(self):
+        return followers_of(user=self.target, oldest_first=self.sort == "oldest")
+
+
+class FollowingListView(ProfileFollowListView):
+    list_kind = "following"
+
+    def get_list(self):
+        return following_of(user=self.target, oldest_first=self.sort == "oldest")
