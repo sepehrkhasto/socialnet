@@ -11,7 +11,13 @@ from apps.accounts.selectors import get_profile_by_username
 from apps.core.utils import safe_next_url
 
 from .models import Follow
-from .selectors import can_view_posts, followers_of, following_of, relationship_state
+from .selectors import (
+    can_view_posts,
+    followers_of,
+    following_of,
+    pending_requests_for,
+    relationship_state,
+)
 from .services import (
     approve_follow_request,
     block_user,
@@ -191,3 +197,12 @@ class FollowingListView(ProfileFollowListView):
 
     def get_list(self):
         return following_of(user=self.target, oldest_first=self.sort == "oldest")
+
+
+class FollowRequestListView(LoginRequiredMixin, ListView):
+    paginate_by = 30
+    template_name = "relationships/follow_requests.html"
+    context_object_name = "follow_requests"
+
+    def get_queryset(self):
+        return pending_requests_for(user=self.request.user)
