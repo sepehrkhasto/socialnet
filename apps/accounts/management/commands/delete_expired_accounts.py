@@ -1,9 +1,13 @@
+import logging
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from apps.accounts.models import User
+from apps.accounts.services import purge_account
+
+logger = logging.getLogger(__name__)
 
 
 class Command(BaseCommand):
@@ -11,10 +15,25 @@ class Command(BaseCommand):
 
     def handle(self, *args, **options):
         cutoff = timezone.now() - timedelta(days=30)
-        expired = User.objects.filter(deletion_requested_at__lt=cutoff)
+        user_ids = list(
+            User.objects.filter(deletion_requested_at__lt=cutoff).values_list("pk", flat=True)
+        )
+        self.stdout.write(f"Accounts past the grace period: {len(user_ids)}")
 
-        count = expired.count()
-        self.stdout.write(f"Accounts past the grace period: {count}")
+        purged = 0
+        skipped = 0
+        failed = 0
 
-        expired.delete()
-        self.stdout.write(f"Deleted {count} account(s).")
+        for user_id in user_ids:
+            try:
+                if purge_account(user_id=user_id, cutoff=cutoff):
+                    purged += 1
+                else:
+                    skipped += 1
+            except Exception:
+                failed += 1
+                logger.exception("Account purge failed: user_id=%s", user_id)
+
+        self.stdout.write(f"Deleted {purged}, skipped {skipped}, failed {failed}.")
+        if failed:
+            self.stderr.write("Some accounts could not be deleted. Check the logs.")

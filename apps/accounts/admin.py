@@ -1,24 +1,26 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from django.contrib.auth.forms import AdminUserCreationForm
-from django.contrib.auth.forms import UserChangeForm as BaseUserChangeForm
+from unfold.admin import ModelAdmin, StackedInline
+from unfold.forms import AdminPasswordChangeForm
+from unfold.forms import UserChangeForm as ThemedUserChangeForm
+from unfold.forms import UserCreationForm as ThemedUserCreationForm
 
 from .models import Profile, User
 
 
-class UserCreationForm(AdminUserCreationForm):
-    class Meta(AdminUserCreationForm.Meta):
+class UserCreationForm(ThemedUserCreationForm):
+    class Meta(ThemedUserCreationForm.Meta):
         model = User
         fields = ("username", "email")
 
 
-class UserChangeForm(BaseUserChangeForm):
-    class Meta(BaseUserChangeForm.Meta):
+class UserChangeForm(ThemedUserChangeForm):
+    class Meta(ThemedUserChangeForm.Meta):
         model = User
         fields = "__all__"
 
 
-class ProfileInline(admin.StackedInline):
+class ProfileInline(StackedInline):
     model = Profile
     can_delete = False
     fields = (
@@ -33,9 +35,10 @@ class ProfileInline(admin.StackedInline):
 
 
 @admin.register(User)
-class UserAdmin(BaseUserAdmin):
+class UserAdmin(BaseUserAdmin, ModelAdmin):
     form = UserChangeForm
     add_form = UserCreationForm
+    change_password_form = AdminPasswordChangeForm
 
     list_display = ("username", "email", "is_active", "is_staff", "created_at")
     list_filter = ("is_active", "is_staff", "is_superuser")
@@ -70,7 +73,7 @@ class UserAdmin(BaseUserAdmin):
 
 
 @admin.register(Profile)
-class ProfileAdmin(admin.ModelAdmin):
+class ProfileAdmin(ModelAdmin):
     list_display = ("user", "is_private", "followers_count", "following_count", "posts_count")
     list_filter = ("is_private",)
     list_select_related = ("user",)

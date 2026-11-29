@@ -8,3 +8,6 @@ Pillow>=11.0,<14
 argon2-cffi>=25.1,<26
 
 django-axes>=9.1,<10
+# Modern admin panel theme. Still 0.x, where a minor release can break things,
+# so it is pinned to one minor version and upgraded on purpose.
+django-unfold>=0.110.1,<0.111

@@ -13,7 +13,7 @@
 {% block content %}
 <div class="landing">
 
-  <header class="landing__header glass-bar">
+  <header class="landing__header">
     <a class="wordmark" href="{% url 'core:home' %}">
       <svg class="wordmark__mark" viewBox="0 0 40 24" fill="none" aria-hidden="true">
         <circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="3.5"/>
@@ -59,8 +59,8 @@
 
       <g class="bead bead--ink"><circle cx="83" cy="415" r="30"/><text x="83" y="415">S</text></g>
       <g class="bead bead--saffron"><circle cx="110" cy="210" r="30"/><text x="110" y="210">A</text></g>
-      <g class="bead bead--lapis"><circle cx="260" cy="497" r="30"/><text x="260" y="497">R</text></g>
-      <g class="bead bead--turquoise"><circle cx="540" cy="242" r="30"/><text x="540" y="242">M</text></g>
+      <g class="bead bead--pom"><circle cx="260" cy="497" r="30"/><text x="260" y="497">R</text></g>
+      <g class="bead bead--pistachio"><circle cx="540" cy="242" r="30"/><text x="540" y="242">M</text></g>
       <g class="bead bead--ink"><circle cx="478" cy="439" r="30"/><text x="478" y="439">K</text></g>
     </svg>
   </section>
@@ -85,8 +85,8 @@
 
         <g class="story__bead bead bead--ink"><circle cx="100" cy="210" r="27"/><text x="100" y="210">S</text></g>
         <g class="story__bead bead bead--saffron"><circle cx="141" cy="111" r="27"/><text x="141" y="111">A</text></g>
-        <g class="story__bead bead bead--turquoise"><circle cx="240" cy="70" r="27"/><text x="240" y="70">M</text></g>
-        <g class="story__bead bead bead--lapis"><circle cx="141" cy="309" r="27"/><text x="141" y="309">R</text></g>
+        <g class="story__bead bead bead--pistachio"><circle cx="240" cy="70" r="27"/><text x="240" y="70">M</text></g>
+        <g class="story__bead bead bead--pom"><circle cx="141" cy="309" r="27"/><text x="141" y="309">R</text></g>
         <g class="story__bead bead bead--ink"><circle cx="240" cy="350" r="27"/><text x="240" y="350">K</text></g>
       </svg>
 
@@ -110,7 +110,7 @@
       <div class="mock__head">
         <span class="mock__avatar">mk</span>
         <div>
-          <p class="mock__name">@mina.k <span class="mock__badge">Private</span></p>
+          <p class="mock__name"><span><span class="handle-at">@</span>mina.k</span> <span class="mock__badge">Private</span></p>
           <p class="mock__bio">Tea, trains and my grandmother's garden.</p>
         </div>
       </div>
@@ -179,8 +179,8 @@
       <a class="cta cta--light" href="{% url 'accounts:signup' %}">Create account</a>
     </div>
     <svg class="closing__rings" viewBox="0 0 600 600" fill="none" aria-hidden="true">
-      <circle cx="230" cy="330" r="170" stroke="var(--turquoise)" stroke-width="40"/>
-      <circle cx="380" cy="300" r="170" stroke="var(--paper)" stroke-opacity="0.9" stroke-width="40"/>
+      <circle class="rings__ring--a" cx="230" cy="330" r="170" stroke-width="40"/>
+      <circle class="rings__ring--b" cx="380" cy="300" r="170" stroke-width="40"/>
     </svg>
   </section>
 
