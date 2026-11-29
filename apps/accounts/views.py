@@ -14,7 +14,7 @@ from django.contrib.auth.views import (
 )
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import ValidationError
-from django.http import HttpRequest, HttpResponseBase
+from django.http import Http404, HttpRequest, HttpResponseBase
 from django.shortcuts import redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
@@ -23,6 +23,7 @@ from django.views.decorators.debug import sensitive_post_parameters
 from django.views.generic import DetailView, TemplateView, UpdateView
 
 from apps.core.ratelimit import get_client_ip, is_rate_limited
+from apps.relationships.selectors import can_view_posts, has_incoming_request, relationship_state
 
 from .forms import AvatarForm, DeleteAccountForm, LoginForm, PrivacyForm, ProfileForm, SignupForm
 from .selectors import get_profile_by_username
@@ -134,7 +135,21 @@ class ProfileView(DetailView):
     def get_object(self, queryset=None):
         profile = get_profile_by_username(username=self.kwargs["username"])
 
+        self.relationship = relationship_state(viewer=self.request.user, target=profile.user)
+        if self.relationship == "blocked_by":
+            raise Http404
+
         return profile
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        target = self.object.user
+        viewer = self.request.user
+
+        context["relationship"] = self.relationship
+        context["has_incoming_request"] = has_incoming_request(viewer=viewer, target=target)
+        context["can_view"] = can_view_posts(state=self.relationship, target=target)
+        return context
 
 
 class EditProfileView(LoginRequiredMixin, UpdateView):

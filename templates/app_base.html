@@ -1,13 +1,7 @@
 {% extends "base.html" %}
 
-{# Shell for every logged-in page: soft ring backdrop, glass top bar, and a tab bar on phones. #}
+{# Shell for every logged-in page: the top bar, the page column, and a tab bar on phones. #}
 {% block content %}
-<div class="app-backdrop" aria-hidden="true">
-  <span class="app-backdrop__ring app-backdrop__ring--a"></span>
-  <span class="app-backdrop__ring app-backdrop__ring--b"></span>
-  <span class="app-backdrop__ring app-backdrop__ring--c"></span>
-</div>
-
 {% include "partials/topbar.html" %}
 
 <div class="app-main">

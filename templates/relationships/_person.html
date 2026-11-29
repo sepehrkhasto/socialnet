@@ -1,0 +1,11 @@
+{# One person in a list: photo, @username and bio, linking to their profile. Needs `person` (a User). #}
+<a class="person__who" href="{% url 'profile' username=person.username %}">
+  <img class="person__avatar" src="{{ person.profile.avatar_url }}" alt="" width="44" height="44" loading="lazy">
+  <span class="person__text">
+    <span class="person__name">
+      @{{ person.username }}
+      {% if person == user %}<span class="person__you">You</span>{% endif %}
+    </span>
+    {% if person.profile.bio %}<span class="person__bio">{{ person.profile.bio }}</span>{% endif %}
+  </span>
+</a>

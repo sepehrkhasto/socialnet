@@ -1,0 +1,72 @@
+{% comment %}
+  Follow / unfollow / block controls on someone else's profile.
+  Needs `target` (a User) and `state` from relationship_state.
+  Menus are <details> elements, so everything works without JavaScript.
+{% endcomment %}
+{% if state == "anonymous" %}
+<a class="button button--compact" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">Log in to follow</a>
+
+{% elif state == "blocked" %}
+<form method="post" action="{% url 'relationships:unblock' username=target.username %}" data-submit-guard>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button class="button button--quiet" type="submit">Unblock</button>
+</form>
+
+{% else %}
+  {% if state == "follow" or state == "followed_by" %}
+  <form method="post" action="{% url 'relationships:follow' username=target.username %}" data-submit-guard>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <button class="button button--compact" type="submit">{% if state == "followed_by" %}Follow back{% else %}Follow{% endif %}</button>
+  </form>
+  {% endif %}
+
+  <details class="more">
+    {% if state == "following" or state == "requested" %}
+    <summary class="more__toggle more__toggle--label">
+      {% if state == "following" %}Following{% else %}Requested{% endif %}
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="m7 10 5 5 5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </summary>
+    {% else %}
+    <summary class="more__toggle" aria-label="More options for @{{ target.username }}" title="More options">
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="5" cy="12" r="1.75" fill="currentColor"/>
+        <circle cx="12" cy="12" r="1.75" fill="currentColor"/>
+        <circle cx="19" cy="12" r="1.75" fill="currentColor"/>
+      </svg>
+    </summary>
+    {% endif %}
+
+    <div class="more__panel card">
+      {% if state == "following" %}
+      <form method="post" action="{% url 'relationships:unfollow' username=target.username %}" data-submit-guard>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="more__item" type="submit">Unfollow</button>
+      </form>
+      {% if target.profile.is_private %}
+      <p class="more__help more__help--item">@{{ target.username }} is private, so you'd need to send a new request to follow again.</p>
+      {% endif %}
+      {% elif state == "requested" %}
+      <form method="post" action="{% url 'relationships:cancel_request' username=target.username %}" data-submit-guard>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+        <button class="more__item" type="submit">Cancel request</button>
+      </form>
+      {% endif %}
+
+      <div class="more__block">
+        <p class="more__title">Block @{{ target.username }}?</p>
+        <p class="more__help">They won't be able to find your profile or follow you, and any follows between you are removed. They aren't told.</p>
+        <form method="post" action="{% url 'relationships:block' username=target.username %}" data-submit-guard>
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <button class="button button--compact button--danger" type="submit">Block</button>
+        </form>
+      </div>
+    </div>
+  </details>
+{% endif %}
