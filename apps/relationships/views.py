@@ -89,7 +89,12 @@ class CancelFollowRequestView(RelationshipActionView):
         return self.redirect_back(target)
 
 
-class ApproveFollowRequestView(RelationshipActionView):
+class ReturnToFollowRequestsMixin:
+    def get_fallback_url(self, target):
+        return reverse("relationships:follow_requests")
+
+
+class ApproveFollowRequestView(ReturnToFollowRequestsMixin, RelationshipActionView):
     def post(self, request, *args, **kwargs):
         requester = self.get_target()
 
@@ -101,7 +106,7 @@ class ApproveFollowRequestView(RelationshipActionView):
         return self.redirect_back(requester)
 
 
-class DeclineFollowRequestView(RelationshipActionView):
+class DeclineFollowRequestView(ReturnToFollowRequestsMixin, RelationshipActionView):
     def post(self, request, *args, **kwargs):
         requester = self.get_target()
 
@@ -111,7 +116,6 @@ class DeclineFollowRequestView(RelationshipActionView):
             messages.info(request, "This request is no longer pending.")
 
         return self.redirect_back(requester)
-
 
 class BlockView(RelationshipActionView):
     def post(self, request, *args, **kwargs):
@@ -163,7 +167,7 @@ class ProfileFollowListView(LoginRequiredMixin, ListView):
         if state == "blocked_by":
             raise Http404
 
-        self.can_view = can_view_posts(viewer=request.user, target=self.target)
+        self.can_view = can_view_posts(state=state, target=self.target)
         self.sort = "oldest" if request.GET.get("sort") == "oldest" else "newest"
 
         return super().get(request, *args, **kwargs)

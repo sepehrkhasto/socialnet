@@ -11,7 +11,7 @@ urlpatterns = [
     path("", include("apps.core.urls")),
     # Uncomment each line once that app has its own urls.py with `app_name = "..."`:
     # path("", include("apps.posts.urls")),
-    # path("", include("apps.relationships.urls")),
+    path("", include("apps.relationships.urls")),
     # path("reports/", include("apps.moderation.urls")),
     # path("match/", include("apps.matching.urls")),
 ]
