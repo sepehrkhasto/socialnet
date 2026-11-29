@@ -148,7 +148,7 @@ class ProfileView(DetailView):
 
         context["relationship"] = self.relationship
         context["has_incoming_request"] = has_incoming_request(viewer=viewer, target=target)
-        context["can_view"] = can_view_posts(viewer=viewer, target=target)
+        context["can_view"] = can_view_posts(state=self.relationship, target=target)
         return context
 
 

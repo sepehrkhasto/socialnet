@@ -33,14 +33,7 @@ def relationship_state(*, viewer, target):
     return "follow"
 
 
-def can_view_posts(*, viewer, target):
-
-    if not viewer.is_authenticated and not target.profile.is_private:
-        return True
-    if not viewer.is_authenticated and target.profile.is_private:
-        return False
-    state = relationship_state(viewer=viewer, target=target)
-
+def can_view_posts(*, state, target):
     if state == "self":
         return True
 
