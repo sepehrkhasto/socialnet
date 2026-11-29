@@ -8,7 +8,7 @@ from django.db import IntegrityError, transaction
 from django.utils import timezone
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from apps.relationships.services import approve_all_follow_requests
+from apps.relationships.services import approve_all_follow_requests, unfollow_user
 
 from .models import User
 
@@ -60,6 +60,27 @@ def cancel_account_deletion(*, user):
     user.save(update_fields=["deletion_requested_at", "updated_at"])
     logger.info("Account deletion cancelled: user_id=%s", user.id)
     return user
+
+
+@transaction.atomic
+def purge_account(*, user_id, cutoff):
+    user = (
+        User.objects.select_for_update()
+        .filter(pk=user_id, deletion_requested_at__lt=cutoff)
+        .first()
+    )
+    if user is None:
+        return False
+
+    for follow in user.following.select_related("following"):
+        unfollow_user(follower=user, target=follow.following)
+
+    for follow in user.followers.select_related("follower"):
+        unfollow_user(follower=follow.follower, target=user)
+
+    user.delete()
+    logger.info("Account purged: user_id=%s", user_id)
+    return True
 
 
 @transaction.atomic
