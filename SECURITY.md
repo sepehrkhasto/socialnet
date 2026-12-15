@@ -2,28 +2,31 @@
 
 ## Reporting a vulnerability
 
-Please **don't open a public issue** for a security problem.
-
-Report it privately through GitHub: open the **Security** tab of this repository and choose **Report a vulnerability**. Include the steps to reproduce it, what an attacker could do with it, and the commit or page where you found it.
-
-You will get an answer within a week. Once a fix is merged, you'll be credited in the release notes unless you'd rather not be.
+This is a personal learning project, not a production service. If you find a security problem, please do not open a public issue. Use the **Security** tab of this repository and choose **Report a vulnerability**, and include the steps to reproduce it. I will respond when I can; there is no guaranteed response time.
 
 ## Supported versions
 
-halqe is in active development and has no stable release yet. Only the latest commit on `main` receives fixes.
+There is no stable release. Only the latest commit on `main` is maintained.
 
-## How halqe protects people
+## Implemented controls
 
 | Area | Control |
 |---|---|
-| Passwords | Argon2id; minimum 10 characters; common-password and similarity checks |
-| Login | Lockout after repeated failures (django-axes); session rotated at login; logout is POST only |
-| Abuse | Per-IP rate limits on sign-up and password reset; honeypot on sign-up |
-| Password reset | One-hour, single-use tokens; the same answer whether or not the account exists |
-| Access control | Objects come from the logged-in user, never from an id in the request; blocked people get a 404 |
-| Requests | CSRF on every form; state changes are POST only; every redirect is checked against the host |
-| Uploads | Content verified, re-encoded to WebP, metadata and GPS removed, size and pixel limits, no SVG |
-| Transport | HTTPS redirect, HSTS, Secure and HttpOnly cookies, `X-Frame-Options: DENY`, `nosniff`, strict referrer policy |
-| Data | Logs hold ids only; secrets live in `.env`, which is never committed |
+| Passwords | Argon2id; minimum 10 characters; similarity, common-password and numeric-only checks |
+| Login | Lockout after 5 failed attempts (django-axes); logout is POST only |
+| Abuse limits | Per-IP rate limit and a honeypot field on sign-up; per-IP and per-email limits on password reset |
+| Password reset | Tokens expire after one hour; the response is the same whether or not the account exists |
+| Access control | Blocked users get a 404 on the blocker's profile; relationship actions are POST only |
+| Redirects | The `next` parameter is accepted only for the current host |
+| Uploads | Avatar format is checked from file content (JPEG, PNG or WebP), with limits on file size and pixel count; the image is re-encoded to WebP, which drops EXIF and GPS data |
+| Transport (production settings) | HTTPS redirect, HSTS, Secure and HttpOnly cookies, `X-Frame-Options: DENY`, `nosniff`, `same-origin` referrer policy |
+| Configuration | Secrets are read from `.env`, which is git-ignored |
 
-Hardening still in progress is tracked as milestone **S1** in [docs/ROADMAP.md](docs/ROADMAP.md).
+## Known gaps
+
+These are not fixed yet. See "Known limitations" in the [README](README.md) and milestone S1 in [docs/ROADMAP.md](docs/ROADMAP.md).
+
+- Rate-limit counters are kept in local memory and are not shared between processes.
+- The client IP is read from `REMOTE_ADDR`, which is wrong behind a reverse proxy.
+- No Content-Security-Policy header is set.
+- There are no automated tests for any of the controls above.
