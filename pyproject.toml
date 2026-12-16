@@ -1,7 +1,5 @@
-# Tooling config only (this project is not a pip package).
-# Usage:  ruff check .        → find problems
-#         ruff check . --fix  → fix the safe ones
-#         ruff format .       → auto-format the code
+# Tooling configuration only; this project is not a pip package.
+# Run: ruff check .   and   ruff format .
 
 [tool.ruff]
 line-length = 100
@@ -10,10 +8,10 @@ extend-exclude = ["*/migrations/*"]
 
 [tool.ruff.lint]
 select = [
-    "E", "F", "W",  # pycodestyle + pyflakes (real bugs: unused imports, undefined names)
+    "E", "F", "W",  # pycodestyle and pyflakes
     "I",            # import sorting
-    "B",            # bugbear: likely bugs (mutable default args, ...)
-    "DJ",           # Django-specific rules (e.g. models need __str__)
+    "B",            # bugbear
+    "DJ",           # Django-specific rules
     "UP",           # modern Python syntax
     "SIM",          # simplifications
 ]

@@ -37,7 +37,7 @@ Open item on relationships: every relationship state (anonymous, self, public, p
 - Service tests for accounts and relationships.
 - View and API tests, including every relationship state.
 - Query-count tests for list views.
-- Turn the findings of the security review into regression tests.
+- Turn the known security gaps into regression tests.
 
 ### End-to-end encrypted messages
 

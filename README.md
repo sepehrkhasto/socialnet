@@ -45,7 +45,7 @@ Not started: direct messages, groups, posts. The `matching`, `moderation` and `p
 - There are no automated tests. Nothing in the project, including the services, the constraints and the permission checks, is covered by tests yet.
 - Rate limits use Django's default cache, which is local memory. Counters are per process and reset on restart, so they would not be shared between several workers. No shared cache is configured.
 - The client IP is read from `REMOTE_ADDR`. Behind a reverse proxy every request would appear to come from the proxy until a trusted forwarded header is configured.
-- A security review of the code found issues that are not fixed yet. The fixes are planned before any messaging feature is added.
+- Known security gaps are listed in [SECURITY.md](SECURITY.md). The planned fixes (milestone S1 in the [roadmap](docs/ROADMAP.md)) come before any messaging feature.
 - Not deployed, and the production settings have not been run against a real server.
 
 ## Stack
